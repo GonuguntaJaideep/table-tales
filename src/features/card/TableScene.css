@@ -1,21 +1,7 @@
 .scene { display: block; width: 100%; height: auto; }
 
-.scene__plate { fill: #fffdf8; }
-.scene__plate-rim { fill: none; stroke: #ece2d0; stroke-width: 3; }
-.scene__bowl-inner { fill: #eadfca; stroke: #d8c8ab; stroke-width: 2; }
-.scene__mat { fill: rgb(255 255 255 / 0.16); stroke: rgb(255 255 255 / 0.4); stroke-width: 2; }
-
-.scene__glass { fill: rgb(255 255 255 / 0.55); stroke: rgb(255 255 255 / 0.9); stroke-width: 3; }
-.scene__mug { fill: #f6f0e6; stroke: #e3d9c8; stroke-width: 2; }
-.scene__handle { fill: none; stroke: #f6f0e6; }
-.scene__liquid-shine { fill: rgb(255 255 255 / 0.14); }
-.scene__straw { stroke: #e5484d; stroke-linecap: round; }
-.scene__garnish { fill: #7fb069; }
-.scene__garnish-core { fill: #c6e6a8; }
-
-.scene__utensil rect, .scene__utensil ellipse { fill: #e6e9ed; stroke: #a3aab4; stroke-width: 1.5; }
-
-/* Dishes drop onto the table one after another. */
+/* Shape colours are set on the shapes themselves in TableScene.tsx (see the note
+   there), so only the drop-in animation lives here. */
 .scene__pop {
   transform-box: fill-box; transform-origin: center;
   animation: scene-pop 520ms var(--ease-out) both;

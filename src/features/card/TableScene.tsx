@@ -3,6 +3,26 @@ import type { BowlPlan, DrinkPlan, PlatePlan, Table } from '../plating/buildTabl
 import { layoutScene, SCENE, type Placed, type Utensil } from './layoutScene'
 import './TableScene.css'
 
+/**
+ * Colours for the scene. They are set directly on each shape (not in a
+ * stylesheet) on purpose: the PNG export only reliably carries colours that
+ * are written on the shape itself.
+ */
+const COLOR = {
+  plate: '#fffdf8',
+  plateRim: '#ece2d0',
+  bowlInner: '#eadfca',
+  bowlInnerEdge: '#d8c8ab',
+  ceramic: '#f6f0e6',
+  ceramicEdge: '#e3d9c8',
+  straw: '#e5484d',
+  garnish: '#7fb069',
+  garnishCore: '#c6e6a8',
+  utensil: '#e6e9ed',
+  utensilEdge: '#a3aab4',
+  white: '#ffffff',
+}
+
 /** Draws one food's art centred on (0, 0). The only place in the scene that knows emoji from images. */
 function SvgFoodArt({ art, size }: { art: FoodArt; size: number }) {
   if (art.kind === 'image') {
@@ -27,6 +47,11 @@ const PLATE_SLOTS: Record<number, { size: number; spots: [number, number][] }> =
   3: { size: 0.36, spots: [[0, -0.17], [-0.19, 0.13], [0.19, 0.13]] },
 }
 
+/** A faint ring on the table, used under foods whose artwork already includes its own plate or bowl. */
+function Mat({ d }: { d: number }) {
+  return <circle r={d / 2} fill={COLOR.white} fillOpacity={0.16} stroke={COLOR.white} strokeOpacity={0.4} strokeWidth={2} />
+}
+
 function Plate({ dish }: { dish: Placed<PlatePlan> }) {
   const { d } = dish
   const foods = plateContents(dish.item)
@@ -37,11 +62,11 @@ function Plate({ dish }: { dish: Placed<PlatePlan> }) {
   return (
     <>
       {onMat ? (
-        <circle r={d / 2} className="scene__mat" />
+        <Mat d={d} />
       ) : (
         <>
-          <circle r={d / 2} className="scene__plate" filter="url(#scene-shadow)" />
-          <circle r={d * 0.37} className="scene__plate-rim" />
+          <circle r={d / 2} fill={COLOR.plate} filter="url(#scene-shadow)" />
+          <circle r={d * 0.37} fill="none" stroke={COLOR.plateRim} strokeWidth={3} />
         </>
       )}
       {foods.map((food, i) => {
@@ -64,11 +89,11 @@ function Bowl({ dish }: { dish: Placed<BowlPlan> }) {
   return (
     <>
       {onMat ? (
-        <circle r={d / 2} className="scene__mat" />
+        <Mat d={d} />
       ) : (
         <>
-          <circle r={d / 2} className="scene__plate" filter="url(#scene-shadow)" />
-          <circle r={d * 0.4} className="scene__bowl-inner" />
+          <circle r={d / 2} fill={COLOR.plate} filter="url(#scene-shadow)" />
+          <circle r={d * 0.4} fill={COLOR.bowlInner} stroke={COLOR.bowlInnerEdge} strokeWidth={2} />
         </>
       )}
       <SvgFoodArt art={food.art} size={d * (onMat ? 0.7 : 0.5)} />
@@ -96,16 +121,25 @@ function Drink({ dish }: { dish: Placed<DrinkPlan> }) {
   return (
     <g filter="url(#scene-shadow)">
       {look.handle && (
-        <rect x={r * 0.9} y={-r * 0.3} width={r * 0.45} height={r * 0.6} rx={r * 0.22} className="scene__handle" strokeWidth={r * 0.16} />
+        <rect
+          x={r * 0.9} y={-r * 0.3} width={r * 0.45} height={r * 0.6} rx={r * 0.22}
+          fill="none" stroke={COLOR.ceramic} strokeWidth={r * 0.16}
+        />
       )}
-      <circle r={r} className={isMug ? 'scene__mug' : 'scene__glass'} />
+      {isMug ? (
+        <circle r={r} fill={COLOR.ceramic} stroke={COLOR.ceramicEdge} strokeWidth={2} />
+      ) : (
+        <circle r={r} fill={COLOR.white} fillOpacity={0.55} stroke={COLOR.white} strokeOpacity={0.9} strokeWidth={3} />
+      )}
       <circle r={r * 0.8} fill={food.liquid} />
-      <circle cx={-r * 0.26} cy={-r * 0.26} r={r * 0.36} className="scene__liquid-shine" />
-      {look.straw && <line x1={0} y1={0} x2={r * 0.55} y2={-r * 1.05} className="scene__straw" strokeWidth={r * 0.13} />}
+      <circle cx={-r * 0.26} cy={-r * 0.26} r={r * 0.36} fill={COLOR.white} fillOpacity={0.14} />
+      {look.straw && (
+        <line x1={0} y1={0} x2={r * 0.55} y2={-r * 1.05} stroke={COLOR.straw} strokeWidth={r * 0.13} strokeLinecap="round" />
+      )}
       {look.garnish && (
         <>
-          <circle cx={r * 0.7} cy={-r * 0.7} r={r * 0.24} className="scene__garnish" />
-          <circle cx={r * 0.7} cy={-r * 0.7} r={r * 0.12} className="scene__garnish-core" />
+          <circle cx={r * 0.7} cy={-r * 0.7} r={r * 0.24} fill={COLOR.garnish} />
+          <circle cx={r * 0.7} cy={-r * 0.7} r={r * 0.12} fill={COLOR.garnishCore} />
         </>
       )}
     </g>
@@ -116,7 +150,13 @@ function Drink({ dish }: { dish: Placed<DrinkPlan> }) {
 function UtensilShape({ u }: { u: Utensil }) {
   const { w, h } = u
   return (
-    <g transform={`translate(${u.cx} ${u.cy})`} className="scene__utensil" filter="url(#scene-shadow-small)">
+    <g
+      transform={`translate(${u.cx} ${u.cy})`}
+      fill={COLOR.utensil}
+      stroke={COLOR.utensilEdge}
+      strokeWidth={1.5}
+      filter="url(#scene-shadow-small)"
+    >
       {u.kind === 'fork' && (
         <>
           <rect x={-3} y={-h * 0.06} width={6} height={h * 0.56} rx={3} />
@@ -164,7 +204,7 @@ export function TableScene({ table, label }: { table: Table; label: string }) {
           <stop offset="1" stopColor="#92623c" />
         </linearGradient>
         <pattern id="scene-grain" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(92)">
-          <rect width="3" height="14" fill="rgb(255 255 255 / 0.06)" />
+          <rect width="3" height="14" fill={COLOR.white} fillOpacity={0.06} />
         </pattern>
         <filter id="scene-shadow" x="-20%" y="-20%" width="140%" height="150%">
           <feDropShadow dx="0" dy="5" stdDeviation="6" floodColor="#000" floodOpacity="0.3" />

@@ -20,6 +20,11 @@
 .card-screen__field textarea:focus { outline: none; border-color: var(--color-tomato); }
 .card-screen__field small { justify-self: end; color: var(--color-ink-soft); font-variant-numeric: tabular-nums; }
 
+.card-screen__actions { display: grid; gap: var(--space-2); }
+.card-screen__actions .btn { width: 100%; }
+.card-screen__status { margin: 0; min-height: 1.3em; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--color-basil); }
+.card-screen__error { color: var(--color-tomato-deep); }
+
 .card-screen--empty { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: center; gap: var(--space-3); }
 .card-screen--empty p { color: var(--color-ink-soft); }
 
