@@ -1,0 +1,43 @@
+.picks {
+  grid-area: picks; min-height: 0;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  background: var(--color-paper); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft); padding: var(--space-3);
+}
+.picks h2 { font-size: 1.15rem; }
+.picks__empty {
+  flex: 1; display: grid; place-content: center; justify-items: center; gap: var(--space-1);
+  text-align: center; color: var(--color-ink-soft);
+  border: 2px dashed var(--color-line); border-radius: var(--radius-md); padding: var(--space-4);
+}
+.picks__empty span { font-size: 2.2rem; }
+.picks__empty p { font-weight: 600; color: var(--color-ink); }
+.picks__list {
+  flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0 var(--space-1) 0 0;
+  display: grid; gap: var(--space-2); align-content: start; overflow-y: auto; overflow-x: hidden;
+}
+.pick {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: #fff; border-radius: var(--radius-sm); box-shadow: var(--shadow-soft);
+  animation: pick-in 320ms var(--ease-out) both;
+}
+.pick__art { font-size: 1.8rem; line-height: 1; }
+.pick__text { display: grid; min-width: 0; }
+.pick__name { font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__vessel { font-size: 0.75rem; color: var(--color-ink-soft); }
+.pick__stepper { display: flex; align-items: center; gap: var(--space-1); }
+.pick__stepper button, .pick__remove {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; line-height: 1;
+  background: var(--color-cream); color: var(--color-ink); font-size: 1.1rem;
+  transition: background var(--duration), transform var(--duration) var(--ease-out);
+}
+.pick__stepper button:hover { background: var(--color-line); }
+.pick__stepper button:active { transform: scale(0.88); }
+.pick__qty { min-width: 1.4em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pick__remove { background: none; color: var(--color-ink-soft); }
+.pick__remove:hover { background: rgb(229 83 61 / 0.12); color: var(--color-tomato-deep); }
+.picks__footer { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 2px solid var(--color-line); }
+.picks__footer .btn { width: 100%; }
+@keyframes pick-in { from { opacity: 0; transform: translateX(12px); } }
+@media (prefers-reduced-motion: reduce) { .pick { animation: none; } }

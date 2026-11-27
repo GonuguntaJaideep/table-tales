@@ -1,0 +1,12 @@
+.meter { margin: 0; display: grid; gap: var(--space-2); }
+.meter__row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+.meter dt { font-weight: 600; }
+.meter dd { margin: 0; display: flex; align-items: center; gap: var(--space-2); color: var(--color-ink-soft); }
+.meter__dots { display: flex; gap: 5px; }
+.meter__dot {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--color-line);
+  transition: background var(--duration), transform var(--duration) var(--ease-out);
+}
+.meter__dot--used { background: var(--color-tomato); transform: scale(1.1); }
+.meter__count { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.meter__row--full .meter__count { color: var(--color-tomato-deep); font-weight: 600; }

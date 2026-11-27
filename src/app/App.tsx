@@ -1,15 +1,16 @@
 import { useState } from 'react'
+import { Card } from '../features/card/Card'
+import { Choose } from '../features/choose/Choose'
 import { Landing } from '../features/landing/Landing'
-import { Studio } from '../features/studio/Studio'
 
-/** Top level: decides whether to show the landing page or the studio.
+type View = 'landing' | 'choose' | 'card'
+
+/** Top level: which of the three screens is showing.
     A tiny piece of state is enough here, so there is no router yet. */
 export function App() {
-  const [view, setView] = useState<'landing' | 'studio'>('landing')
+  const [view, setView] = useState<View>('landing')
 
-  return view === 'landing' ? (
-    <Landing onStart={() => setView('studio')} />
-  ) : (
-    <Studio onExit={() => setView('landing')} />
-  )
+  if (view === 'landing') return <Landing onStart={() => setView('choose')} />
+  if (view === 'choose') return <Choose onExit={() => setView('landing')} onPlate={() => setView('card')} />
+  return <Card onBack={() => setView('choose')} />
 }

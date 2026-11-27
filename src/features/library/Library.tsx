@@ -1,22 +1,14 @@
 import { useMemo, useState } from 'react'
 import { cx } from '../../lib/classNames'
-import { useCravingStore } from '../../store/useCravingStore'
 import { FoodArt } from './FoodArt'
 import { CATEGORIES, FOODS, type Category } from './foods'
 import './Library.css'
 
-/** The left panel: search and browse foods, click one to put it on the table. */
-export function Library() {
-  const addFood = useCravingStore((s) => s.addFood)
+/** The left panel: search and browse foods, click one to add it.
+    Adding is handled by the parent, so it can react when the table is full. */
+export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
-  /** Why the last click was refused, e.g. "Your table is full". Cleared on success. */
-  const [notice, setNotice] = useState<string | null>(null)
-
-  function handleAdd(foodId: string) {
-    const result = addFood(foodId)
-    setNotice(result.ok ? null : result.message)
-  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -26,7 +18,7 @@ export function Library() {
   }, [category, query])
 
   return (
-    <aside className="library">
+    <section className="library" aria-label="Foods and drinks">
       <h2>What are you craving?</h2>
 
       <input
@@ -38,13 +30,12 @@ export function Library() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <div className="library__chips" role="tablist" aria-label="Categories">
+      <div className="library__chips" role="group" aria-label="Categories">
         {(['All', ...CATEGORIES] as const).map((name) => (
           <button
             key={name}
             type="button"
-            role="tab"
-            aria-selected={category === name}
+            aria-pressed={category === name}
             className={cx('library__chip', category === name && 'library__chip--active')}
             onClick={() => setCategory(name)}
           >
@@ -52,8 +43,6 @@ export function Library() {
           </button>
         ))}
       </div>
-
-      <p className="library__notice" role="status">{notice}</p>
 
       {visible.length === 0 ? (
         <p className="library__empty">Nothing matches "{query}". Try another word.</p>
@@ -64,7 +53,7 @@ export function Library() {
               <button
                 type="button"
                 className="library__tile"
-                onClick={() => handleAdd(food.id)}
+                onClick={() => onAdd(food.id)}
                 aria-label={`Add ${food.name}`}
               >
                 <span className="library__emoji"><FoodArt food={food} /></span>
@@ -74,6 +63,6 @@ export function Library() {
           ))}
         </ul>
       )}
-    </aside>
+    </section>
   )
 }
