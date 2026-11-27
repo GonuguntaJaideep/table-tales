@@ -9,6 +9,7 @@ export function Tray() {
   const errors = useMealStore((s) => s.errors)
   const addFiles = useMealStore((s) => s.addFiles)
   const removeIngredient = useMealStore((s) => s.removeIngredient)
+  const retry = useMealStore((s) => s.retry)
   const hasItems = ingredients.length > 0
 
   return (
@@ -31,6 +32,7 @@ export function Tray() {
               key={item.id}
               ingredient={item}
               onRemove={() => removeIngredient(item.id)}
+              onRetry={() => retry(item.id)}
             />
           ))}
         </ul>

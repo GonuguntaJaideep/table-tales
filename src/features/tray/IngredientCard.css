@@ -4,7 +4,29 @@
   box-shadow: var(--shadow-soft);
   animation: pop 360ms var(--ease-out) both;
 }
-.ingredient__img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.ingredient__frame { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+/* Checkerboard behind a cut-out so the transparency is visible. */
+.ingredient__frame--cutout {
+  background: repeating-conic-gradient(#efe6d6 0% 25%, #fff 0% 50%) 0 0 / 14px 14px;
+}
+.ingredient__img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ingredient__img--original { object-fit: cover; opacity: 0.55; }
+.ingredient__overlay {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px;
+  background: rgb(255 250 241 / 0.55); font-size: 0.8rem; font-weight: 600; color: var(--color-ink);
+}
+.ingredient__spinner {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 3px solid var(--color-line); border-top-color: var(--color-tomato);
+  animation: spin 800ms linear infinite;
+}
+.ingredient__status { font-size: 0.72rem; color: var(--color-ink-soft); }
+.ingredient__status--error { color: var(--color-tomato-deep); }
+.ingredient__retry {
+  margin-left: 6px; padding: 0; border: 0; background: none;
+  color: var(--color-tomato-deep); font-size: inherit; font-weight: 600; text-decoration: underline;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .ingredient__name {
   font-size: 0.78rem; font-weight: 500; text-transform: capitalize;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
