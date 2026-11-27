@@ -32,7 +32,7 @@ export type PlateFood = FoodBase & {
   hearty?: boolean
 }
 export type BowlFood = FoodBase & { vessel: 'bowl' }
-export type DrinkFood = FoodBase & { vessel: 'drink'; drinkStyle: DrinkStyle }
+export type DrinkFood = FoodBase & { vessel: 'drink'; drinkStyle: DrinkStyle; /** Colour of the liquid when the drink is drawn. */ liquid: string }
 
 export type Food = PlateFood | BowlFood | DrinkFood
 
@@ -46,8 +46,8 @@ const plate = (id: string, name: string, e: string, category: Category, opts: Op
 const bowl = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
   id, name, category, art: emoji(e), vessel: 'bowl', builtInVessel: opts.builtInVessel,
 })
-const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle): Food => ({
-  id, name, category: 'Drinks', art: emoji(e), vessel: 'drink', drinkStyle, builtInVessel: true,
+const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle, liquid: string): Food => ({
+  id, name, category: 'Drinks', art: emoji(e), vessel: 'drink', drinkStyle, liquid, builtInVessel: true,
 })
 
 export const FOODS: Food[] = [
@@ -112,14 +112,14 @@ export const FOODS: Food[] = [
   plate('peach', 'Peach', '🍑', 'Fresh'),
 
   // Drinks (each drink gets its own vessel, shaped by drinkStyle)
-  drink('coffee', 'Coffee', '☕', 'mug'),
-  drink('boba', 'Bubble tea', '🧋', 'tall'),
-  drink('cola', 'Soda', '🥤', 'tall'),
-  drink('beer', 'Beer', '🍺', 'pint'),
-  drink('wine', 'Wine', '🍷', 'wine'),
-  drink('cocktail', 'Cocktail', '🍹', 'cocktail'),
-  drink('milk', 'Milk', '🥛', 'glass'),
-  drink('tea', 'Tea', '🍵', 'mug'),
+  drink('coffee', 'Coffee', '☕', 'mug', '#4a2c1a'),
+  drink('boba', 'Bubble tea', '🧋', 'tall', '#d9b38c'),
+  drink('cola', 'Soda', '🥤', 'tall', '#3b1d14'),
+  drink('beer', 'Beer', '🍺', 'pint', '#e8a317'),
+  drink('wine', 'Wine', '🍷', 'wine', '#7b1e3a'),
+  drink('cocktail', 'Cocktail', '🍹', 'cocktail', '#ff7a59'),
+  drink('milk', 'Milk', '🥛', 'glass', '#fffaf0'),
+  drink('tea', 'Tea', '🍵', 'mug', '#c98a3b'),
 ]
 
 export const FOODS_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))

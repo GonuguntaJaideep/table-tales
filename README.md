@@ -13,7 +13,7 @@ A playful craving builder: pick the foods and drinks you want right now from a l
 ## Structure
 
 - `src/app` app shell
-- `src/features/*` one folder per feature (landing, studio, library, plating)
+- `src/features/*` one folder per feature (landing, choose, card, library, plating)
 - `src/components` shared UI pieces (Button)
 - `src/styles` design tokens and global CSS
 - `src/lib` pure helpers
