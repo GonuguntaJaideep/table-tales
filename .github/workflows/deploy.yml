@@ -25,7 +25,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # `npm install`, not `npm ci`: the lock file was made on Windows and lacks a few
+      # optional Linux/WASM packages, which `npm ci` refuses to fill in (a known npm quirk).
+      - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
