@@ -1,0 +1,19 @@
+.ingredient {
+  position: relative; display: grid; gap: var(--space-1);
+  padding: var(--space-2); background: #fff; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  animation: pop 360ms var(--ease-out) both;
+}
+.ingredient__img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.ingredient__name {
+  font-size: 0.78rem; font-weight: 500; text-transform: capitalize;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ingredient__remove {
+  position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--color-ink); color: #fff; line-height: 1;
+  opacity: 0; transform: scale(0.8); transition: opacity var(--duration), transform var(--duration) var(--ease-out);
+}
+.ingredient:hover .ingredient__remove, .ingredient__remove:focus-visible { opacity: 1; transform: scale(1); }
+@keyframes pop { from { opacity: 0; transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) { .ingredient { animation: none; } }

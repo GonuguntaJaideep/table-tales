@@ -1,0 +1,16 @@
+.dropzone {
+  display: grid; place-content: center; justify-items: center; gap: var(--space-1);
+  min-height: 160px; padding: var(--space-3);
+  background: transparent; color: var(--color-ink-soft);
+  border: 2px dashed var(--color-line); border-radius: var(--radius-md);
+  transition: border-color var(--duration), background var(--duration), transform var(--duration) var(--ease-out);
+}
+.dropzone:hover, .dropzone--over {
+  border-color: var(--color-tomato); background: rgb(229 83 61 / 0.06);
+}
+.dropzone--over { transform: scale(1.02); }
+.dropzone--compact { min-height: 0; padding: var(--space-2) var(--space-3); grid-auto-flow: column; gap: var(--space-2); }
+.dropzone__icon { font-size: 2rem; }
+.dropzone--compact .dropzone__icon { font-size: 1.2rem; }
+.dropzone__title { font-weight: 600; color: var(--color-ink); }
+.dropzone__hint { font-size: 0.8rem; }

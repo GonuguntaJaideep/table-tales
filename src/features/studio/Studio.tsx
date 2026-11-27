@@ -1,4 +1,5 @@
 import { Button } from '../../components/Button'
+import { Tray } from '../tray/Tray'
 import './Studio.css'
 
 /** The workspace layout. The areas below are placeholders that later
@@ -11,14 +12,7 @@ export function Studio({ onExit }: { onExit: () => void }) {
         <Button disabled>Export PNG</Button>
       </header>
 
-      <aside className="studio__tray">
-        <h2>Ingredients</h2>
-        <div className="studio__dropzone">
-          <span aria-hidden>📸</span>
-          <p>Drop food photos here</p>
-          <small>Coming in the next milestone</small>
-        </div>
-      </aside>
+      <Tray />
 
       <main className="studio__stage">
         <div className="studio__table">

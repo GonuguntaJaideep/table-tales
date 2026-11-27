@@ -12,20 +12,13 @@
   background: none; border: 0; font-family: var(--font-display);
   font-size: 1.6rem; font-weight: 700; color: var(--color-ink);
 }
-.studio__tray, .studio__tables {
+.studio__tables {
+  grid-area: tables;
   background: var(--color-paper); border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft); padding: var(--space-3);
   display: flex; flex-direction: column; gap: var(--space-3);
 }
-.studio__tray { grid-area: tray; }
-.studio__tables { grid-area: tables; }
 .studio h2 { font-size: 1.15rem; }
-.studio__dropzone {
-  flex: 1; display: grid; place-content: center; text-align: center; gap: var(--space-1);
-  border: 2px dashed var(--color-line); border-radius: var(--radius-md);
-  color: var(--color-ink-soft); font-size: 0.95rem;
-}
-.studio__dropzone span { font-size: 2rem; }
 .studio__stage { grid-area: stage; display: grid; }
 .studio__table {
   display: grid; place-content: center; border-radius: var(--radius-lg);
