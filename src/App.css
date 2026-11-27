@@ -1,0 +1,141 @@
+.app {
+  width: min(100% - 2rem, 560px);
+  margin: 4rem auto;
+  padding: 2rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.06);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.add-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.add-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(91 91 240 / 0.2);
+}
+
+.add-form button {
+  padding: 0.75rem 1.25rem;
+  color: #fff;
+  font-weight: 600;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.add-form button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.add-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 0.15s;
+}
+
+.list li:hover {
+  border-color: var(--accent);
+}
+
+.list span {
+  overflow-wrap: anywhere;
+}
+
+.delete {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.delete:hover,
+.delete:focus-visible {
+  color: var(--danger);
+  background: rgb(229 72 77 / 0.1);
+}
+
+.empty {
+  margin: 0;
+  padding: 2rem 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .app {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: 1.5rem 1rem;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .add-form {
+    flex-direction: column;
+  }
+}
