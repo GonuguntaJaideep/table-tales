@@ -13,7 +13,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
     <main className="landing">
       <section className="landing__hero">
         <p className="landing__eyebrow">What are you craving?</p>
-        <h1 className="landing__title">
+        <h1 className="landing__title" tabIndex={-1} data-screen-focus>
           Pile it on.
           <br />
           <em>Tell your friends.</em>

@@ -19,7 +19,7 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
 
   return (
     <section className="library" aria-label="Foods and drinks">
-      <h2>What are you craving?</h2>
+      <h2 tabIndex={-1} data-screen-focus>What are you craving?</h2>
 
       <input
         className="library__search"

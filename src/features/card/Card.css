@@ -30,4 +30,6 @@
 
 @media (max-width: 860px) {
   .card-screen { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-3); }
+  /* Same width as the card above it. */
+  .card-screen__panel { width: min(100%, 520px); justify-self: center; }
 }

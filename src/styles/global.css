@@ -22,6 +22,9 @@ p { margin: 0; }
 
 button { font: inherit; cursor: pointer; }
 
+/* Headings receive focus from code when the screen changes; they shouldn't show a ring. */
+[data-screen-focus]:focus { outline: none; }
+
 :focus-visible {
   outline: 3px solid var(--color-butter);
   outline-offset: 2px;

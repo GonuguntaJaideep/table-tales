@@ -30,7 +30,11 @@ export function CardPreview({ order, note, ref, exporting }: Props) {
       <article ref={ref} className={cx('card', exporting && 'card--exporting')} aria-label="Your craving card">
         <header className="card__head">
           <p className="card__heading">{CARD_HEADING}</p>
-          <h1 className={cx('card__sentence', sentence.length > LONG_SENTENCE && 'card__sentence--long')}>
+          <h1
+            className={cx('card__sentence', sentence.length > LONG_SENTENCE && 'card__sentence--long')}
+            tabIndex={-1}
+            data-screen-focus
+          >
             {sentence}
           </h1>
         </header>

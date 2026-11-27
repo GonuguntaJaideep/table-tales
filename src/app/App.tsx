@@ -1,16 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Card } from '../features/card/Card'
 import { Choose } from '../features/choose/Choose'
 import { Landing } from '../features/landing/Landing'
+import { useView } from './useView'
 
-type View = 'landing' | 'choose' | 'card'
-
-/** Top level: which of the three screens is showing.
-    A tiny piece of state is enough here, so there is no router yet. */
+/** Top level: shows whichever of the three screens the address points at. */
 export function App() {
-  const [view, setView] = useState<View>('landing')
+  const [view, go] = useView()
 
-  if (view === 'landing') return <Landing onStart={() => setView('choose')} />
-  if (view === 'choose') return <Choose onExit={() => setView('landing')} onPlate={() => setView('card')} />
-  return <Card onBack={() => setView('choose')} />
+  // When the screen changes, start at the top and move keyboard/screen-reader focus to the
+  // new screen's main heading, so people don't have to hunt for where they are.
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('[data-screen-focus]')?.focus({ preventScroll: true })
+  }, [view])
+
+  if (view === 'landing') return <Landing onStart={() => go('choose')} />
+  if (view === 'choose') return <Choose onExit={() => go('landing')} onPlate={() => go('card')} />
+  return <Card onBack={() => go('choose')} />
 }

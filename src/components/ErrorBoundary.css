@@ -1,0 +1,6 @@
+.crash {
+  min-height: 100%; display: grid; place-content: center; justify-items: center;
+  gap: var(--space-3); padding: var(--space-5); text-align: center;
+}
+.crash__emoji { font-size: 3rem; }
+.crash p { color: var(--color-ink-soft); max-width: 36ch; }

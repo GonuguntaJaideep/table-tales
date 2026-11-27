@@ -66,7 +66,7 @@ export function Card({ onBack }: { onBack: () => void }) {
   if (order.length === 0) {
     return (
       <main className="card-screen card-screen--empty">
-        <h1>Nothing on the table yet</h1>
+        <h1 tabIndex={-1} data-screen-focus>Nothing on the table yet</h1>
         <p>Pick something you're craving and it will show up here.</p>
         <Button onClick={onBack}>Choose something</Button>
       </main>
