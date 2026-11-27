@@ -1,0 +1,39 @@
+/* Design tokens: the single source of truth for the look of the app.
+   Change a value here and it updates everywhere. */
+:root {
+  /* Colour: warm, tactile, food-friendly */
+  --color-cream: #fbf5ea;
+  --color-paper: #fffaf1;
+  --color-ink: #2b211a;
+  --color-ink-soft: #6b5b4e;
+  --color-line: #e8dcc8;
+  --color-tomato: #e5533d;
+  --color-tomato-deep: #c43f2b;
+  --color-basil: #5f8a4f;
+  --color-butter: #f3c969;
+  --color-wood: #b98458;
+  --color-wood-deep: #8e5f3a;
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+
+  /* Depth */
+  --shadow-soft: 0 2px 6px rgb(43 33 26 / 0.06), 0 12px 32px rgb(43 33 26 / 0.08);
+  --shadow-lift: 0 4px 10px rgb(43 33 26 / 0.1), 0 24px 48px rgb(43 33 26 / 0.16);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 220ms;
+}
