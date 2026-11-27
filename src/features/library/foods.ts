@@ -1,89 +1,125 @@
 /**
  * The craving library: every food and drink a person can pick.
- * To add an item, add a line here. To switch from emoji to real artwork later,
- * add an optional `image` field and the UI can prefer it over `emoji`.
+ *
+ * Each food says WHAT it is (name, category), HOW it is drawn (art) and
+ * WHERE it is served (vessel). The plating logic reads only the vessel fields,
+ * so changing the art never affects how the table is laid out.
+ *
+ * To add an item, add a line below using plate(), bowl() or drink().
  */
 
 export const CATEGORIES = ['Mains', 'Fast food', 'Asian', 'Sweet', 'Snacks', 'Fresh', 'Drinks'] as const
 export type Category = (typeof CATEGORIES)[number]
 
-export type Food = {
+/** How a food is drawn. Emoji are for prototyping; swap in `image` entries later. */
+export type FoodArt = { kind: 'emoji'; emoji: string } | { kind: 'image'; src: string }
+
+export type DrinkStyle = 'mug' | 'tall' | 'pint' | 'wine' | 'cocktail' | 'glass'
+
+type FoodBase = {
   id: string
   name: string
-  emoji: string
   category: Category
+  art: FoodArt
+  /** True when the artwork already contains its own bowl/cup (many emoji do),
+      so the renderer should not draw a second vessel around it. */
+  builtInVessel?: boolean
 }
+
+export type PlateFood = FoodBase & {
+  vessel: 'plate'
+  /** Hearty foods take up two portions of plate space instead of one. */
+  hearty?: boolean
+}
+export type BowlFood = FoodBase & { vessel: 'bowl' }
+export type DrinkFood = FoodBase & { vessel: 'drink'; drinkStyle: DrinkStyle }
+
+export type Food = PlateFood | BowlFood | DrinkFood
+
+type Options = { hearty?: boolean; builtInVessel?: boolean }
+
+const emoji = (e: string): FoodArt => ({ kind: 'emoji', emoji: e })
+
+const plate = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
+  id, name, category, art: emoji(e), vessel: 'plate', ...opts,
+})
+const bowl = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
+  id, name, category, art: emoji(e), vessel: 'bowl', builtInVessel: opts.builtInVessel,
+})
+const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle): Food => ({
+  id, name, category: 'Drinks', art: emoji(e), vessel: 'drink', drinkStyle, builtInVessel: true,
+})
 
 export const FOODS: Food[] = [
   // Mains
-  { id: 'spaghetti', name: 'Spaghetti', emoji: '🍝', category: 'Mains' },
-  { id: 'steak', name: 'Steak', emoji: '🥩', category: 'Mains' },
-  { id: 'roast-chicken', name: 'Roast chicken', emoji: '🍗', category: 'Mains' },
-  { id: 'curry', name: 'Curry', emoji: '🍛', category: 'Mains' },
-  { id: 'stew', name: 'Stew', emoji: '🍲', category: 'Mains' },
-  { id: 'paella', name: 'Paella', emoji: '🥘', category: 'Mains' },
-  { id: 'salad', name: 'Salad', emoji: '🥗', category: 'Mains' },
-  { id: 'fish', name: 'Grilled fish', emoji: '🐟', category: 'Mains' },
+  plate('spaghetti', 'Spaghetti', '🍝', 'Mains', { hearty: true, builtInVessel: true }),
+  plate('steak', 'Steak', '🥩', 'Mains', { hearty: true }),
+  plate('roast-chicken', 'Roast chicken', '🍗', 'Mains', { hearty: true }),
+  bowl('curry', 'Curry', '🍛', 'Mains', { builtInVessel: true }),
+  bowl('stew', 'Stew', '🍲', 'Mains', { builtInVessel: true }),
+  plate('paella', 'Paella', '🥘', 'Mains', { hearty: true, builtInVessel: true }),
+  bowl('salad', 'Salad', '🥗', 'Mains', { builtInVessel: true }),
+  plate('fish', 'Grilled fish', '🐟', 'Mains', { hearty: true }),
 
   // Fast food
-  { id: 'pizza', name: 'Pizza', emoji: '🍕', category: 'Fast food' },
-  { id: 'burger', name: 'Burger', emoji: '🍔', category: 'Fast food' },
-  { id: 'fries', name: 'Fries', emoji: '🍟', category: 'Fast food' },
-  { id: 'hot-dog', name: 'Hot dog', emoji: '🌭', category: 'Fast food' },
-  { id: 'taco', name: 'Taco', emoji: '🌮', category: 'Fast food' },
-  { id: 'burrito', name: 'Burrito', emoji: '🌯', category: 'Fast food' },
-  { id: 'sandwich', name: 'Sandwich', emoji: '🥪', category: 'Fast food' },
-  { id: 'nuggets', name: 'Nuggets', emoji: '🍗', category: 'Fast food' },
+  plate('pizza', 'Pizza', '🍕', 'Fast food', { hearty: true }),
+  plate('burger', 'Burger', '🍔', 'Fast food', { hearty: true }),
+  plate('fries', 'Fries', '🍟', 'Fast food', { builtInVessel: true }),
+  plate('hot-dog', 'Hot dog', '🌭', 'Fast food'),
+  plate('taco', 'Taco', '🌮', 'Fast food'),
+  plate('burrito', 'Burrito', '🌯', 'Fast food'),
+  plate('sandwich', 'Sandwich', '🥪', 'Fast food'),
+  plate('nuggets', 'Nuggets', '🍗', 'Fast food'),
 
   // Asian
-  { id: 'ramen', name: 'Ramen', emoji: '🍜', category: 'Asian' },
-  { id: 'sushi', name: 'Sushi', emoji: '🍣', category: 'Asian' },
-  { id: 'dumplings', name: 'Dumplings', emoji: '🥟', category: 'Asian' },
-  { id: 'bento', name: 'Bento box', emoji: '🍱', category: 'Asian' },
-  { id: 'rice-bowl', name: 'Rice bowl', emoji: '🍚', category: 'Asian' },
-  { id: 'rice-ball', name: 'Rice ball', emoji: '🍙', category: 'Asian' },
-  { id: 'skewers', name: 'Skewers', emoji: '🍢', category: 'Asian' },
-  { id: 'fortune-cookie', name: 'Fortune cookie', emoji: '🥠', category: 'Asian' },
+  bowl('ramen', 'Ramen', '🍜', 'Asian', { builtInVessel: true }),
+  plate('sushi', 'Sushi', '🍣', 'Asian'),
+  plate('dumplings', 'Dumplings', '🥟', 'Asian'),
+  plate('bento', 'Bento box', '🍱', 'Asian', { hearty: true, builtInVessel: true }),
+  bowl('rice-bowl', 'Rice bowl', '🍚', 'Asian', { builtInVessel: true }),
+  plate('rice-ball', 'Rice ball', '🍙', 'Asian'),
+  plate('skewers', 'Skewers', '🍢', 'Asian'),
+  plate('fortune-cookie', 'Fortune cookie', '🥠', 'Asian'),
 
   // Sweet
-  { id: 'cake', name: 'Cake', emoji: '🍰', category: 'Sweet' },
-  { id: 'cupcake', name: 'Cupcake', emoji: '🧁', category: 'Sweet' },
-  { id: 'donut', name: 'Donut', emoji: '🍩', category: 'Sweet' },
-  { id: 'ice-cream', name: 'Ice cream', emoji: '🍨', category: 'Sweet' },
-  { id: 'soft-serve', name: 'Soft serve', emoji: '🍦', category: 'Sweet' },
-  { id: 'cookie', name: 'Cookie', emoji: '🍪', category: 'Sweet' },
-  { id: 'chocolate', name: 'Chocolate', emoji: '🍫', category: 'Sweet' },
-  { id: 'pancakes', name: 'Pancakes', emoji: '🥞', category: 'Sweet' },
+  plate('cake', 'Cake', '🍰', 'Sweet'),
+  plate('cupcake', 'Cupcake', '🧁', 'Sweet'),
+  plate('donut', 'Donut', '🍩', 'Sweet'),
+  bowl('ice-cream', 'Ice cream', '🍨', 'Sweet', { builtInVessel: true }),
+  bowl('soft-serve', 'Soft serve', '🍦', 'Sweet', { builtInVessel: true }),
+  plate('cookie', 'Cookie', '🍪', 'Sweet'),
+  plate('chocolate', 'Chocolate', '🍫', 'Sweet'),
+  plate('pancakes', 'Pancakes', '🥞', 'Sweet', { hearty: true }),
 
   // Snacks
-  { id: 'popcorn', name: 'Popcorn', emoji: '🍿', category: 'Snacks' },
-  { id: 'pretzel', name: 'Pretzel', emoji: '🥨', category: 'Snacks' },
-  { id: 'croissant', name: 'Croissant', emoji: '🥐', category: 'Snacks' },
-  { id: 'cheese', name: 'Cheese', emoji: '🧀', category: 'Snacks' },
-  { id: 'chips', name: 'Chips', emoji: '🥔', category: 'Snacks' },
-  { id: 'peanuts', name: 'Peanuts', emoji: '🥜', category: 'Snacks' },
-  { id: 'bagel', name: 'Bagel', emoji: '🥯', category: 'Snacks' },
-  { id: 'egg', name: 'Fried egg', emoji: '🍳', category: 'Snacks' },
+  bowl('popcorn', 'Popcorn', '🍿', 'Snacks', { builtInVessel: true }),
+  plate('pretzel', 'Pretzel', '🥨', 'Snacks'),
+  plate('croissant', 'Croissant', '🥐', 'Snacks'),
+  plate('cheese', 'Cheese', '🧀', 'Snacks'),
+  bowl('chips', 'Chips', '🥔', 'Snacks'),
+  bowl('peanuts', 'Peanuts', '🥜', 'Snacks'),
+  plate('bagel', 'Bagel', '🥯', 'Snacks'),
+  plate('egg', 'Fried egg', '🍳', 'Snacks', { builtInVessel: true }),
 
   // Fresh
-  { id: 'strawberry', name: 'Strawberries', emoji: '🍓', category: 'Fresh' },
-  { id: 'watermelon', name: 'Watermelon', emoji: '🍉', category: 'Fresh' },
-  { id: 'mango', name: 'Mango', emoji: '🥭', category: 'Fresh' },
-  { id: 'avocado', name: 'Avocado', emoji: '🥑', category: 'Fresh' },
-  { id: 'grapes', name: 'Grapes', emoji: '🍇', category: 'Fresh' },
-  { id: 'corn', name: 'Corn', emoji: '🌽', category: 'Fresh' },
-  { id: 'tomato', name: 'Tomato', emoji: '🍅', category: 'Fresh' },
-  { id: 'peach', name: 'Peach', emoji: '🍑', category: 'Fresh' },
+  bowl('strawberry', 'Strawberries', '🍓', 'Fresh'),
+  plate('watermelon', 'Watermelon', '🍉', 'Fresh'),
+  plate('mango', 'Mango', '🥭', 'Fresh'),
+  plate('avocado', 'Avocado', '🥑', 'Fresh'),
+  bowl('grapes', 'Grapes', '🍇', 'Fresh'),
+  plate('corn', 'Corn', '🌽', 'Fresh'),
+  plate('tomato', 'Tomato', '🍅', 'Fresh'),
+  plate('peach', 'Peach', '🍑', 'Fresh'),
 
-  // Drinks
-  { id: 'coffee', name: 'Coffee', emoji: '☕', category: 'Drinks' },
-  { id: 'boba', name: 'Bubble tea', emoji: '🧋', category: 'Drinks' },
-  { id: 'cola', name: 'Soda', emoji: '🥤', category: 'Drinks' },
-  { id: 'beer', name: 'Beer', emoji: '🍺', category: 'Drinks' },
-  { id: 'wine', name: 'Wine', emoji: '🍷', category: 'Drinks' },
-  { id: 'cocktail', name: 'Cocktail', emoji: '🍹', category: 'Drinks' },
-  { id: 'milk', name: 'Milk', emoji: '🥛', category: 'Drinks' },
-  { id: 'tea', name: 'Tea', emoji: '🍵', category: 'Drinks' },
+  // Drinks (each drink gets its own vessel, shaped by drinkStyle)
+  drink('coffee', 'Coffee', '☕', 'mug'),
+  drink('boba', 'Bubble tea', '🧋', 'tall'),
+  drink('cola', 'Soda', '🥤', 'tall'),
+  drink('beer', 'Beer', '🍺', 'pint'),
+  drink('wine', 'Wine', '🍷', 'wine'),
+  drink('cocktail', 'Cocktail', '🍹', 'cocktail'),
+  drink('milk', 'Milk', '🥛', 'glass'),
+  drink('tea', 'Tea', '🍵', 'mug'),
 ]
 
 export const FOODS_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))

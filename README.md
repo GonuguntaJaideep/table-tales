@@ -7,12 +7,13 @@ A playful craving builder: pick the foods and drinks you want right now from a l
 - `npm run dev` start the dev server
 - `npm run typecheck` check types
 - `npm run lint` lint
+- `npm test` run unit tests
 - `npm run build` typecheck and build for production
 
 ## Structure
 
 - `src/app` app shell
-- `src/features/*` one folder per feature (landing, studio, library, canvas, tables)
+- `src/features/*` one folder per feature (landing, studio, library, plating)
 - `src/components` shared UI pieces (Button)
 - `src/styles` design tokens and global CSS
 - `src/lib` pure helpers

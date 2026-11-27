@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
+import { FoodArt } from './FoodArt'
 import { CATEGORIES, FOODS, type Category } from './foods'
 import './Library.css'
 
@@ -9,6 +10,13 @@ export function Library() {
   const addFood = useCravingStore((s) => s.addFood)
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
+  /** Why the last click was refused, e.g. "Your table is full". Cleared on success. */
+  const [notice, setNotice] = useState<string | null>(null)
+
+  function handleAdd(foodId: string) {
+    const result = addFood(foodId)
+    setNotice(result.ok ? null : result.message)
+  }
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -45,6 +53,8 @@ export function Library() {
         ))}
       </div>
 
+      <p className="library__notice" role="status">{notice}</p>
+
       {visible.length === 0 ? (
         <p className="library__empty">Nothing matches "{query}". Try another word.</p>
       ) : (
@@ -54,10 +64,10 @@ export function Library() {
               <button
                 type="button"
                 className="library__tile"
-                onClick={() => addFood(food.id)}
+                onClick={() => handleAdd(food.id)}
                 aria-label={`Add ${food.name}`}
               >
-                <span className="library__emoji" aria-hidden>{food.emoji}</span>
+                <span className="library__emoji"><FoodArt food={food} /></span>
                 <span className="library__name">{food.name}</span>
               </button>
             </li>

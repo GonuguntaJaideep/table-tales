@@ -38,5 +38,8 @@
   font-size: 0.7rem; font-weight: 500; color: var(--color-ink);
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* Empty when there is nothing to say, so it takes no space. */
+.library__notice { margin: 0; font-size: 0.85rem; font-weight: 600; color: var(--color-tomato-deep); }
+.library__notice:empty { display: none; }
 .library__empty { color: var(--color-ink-soft); font-size: 0.9rem; }
 @media (prefers-reduced-motion: reduce) { .library__tile { transition: none; } }

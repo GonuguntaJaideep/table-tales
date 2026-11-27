@@ -1,4 +1,5 @@
 import { Button } from '../../components/Button'
+import { FoodArt } from '../library/FoodArt'
 import { FOODS_BY_ID } from '../library/foods'
 import { Library } from '../library/Library'
 import { useCravingStore } from '../../store/useCravingStore'
@@ -7,9 +8,13 @@ import './Studio.css'
 /** The workspace layout. The table below is a simple placeholder: the next
     milestone replaces it with a canvas where items can be dragged and rotated. */
 export function Studio({ onExit }: { onExit: () => void }) {
-  const items = useCravingStore((s) => s.items)
-  const removeItem = useCravingStore((s) => s.removeItem)
+  const order = useCravingStore((s) => s.order)
+  const decrementFood = useCravingStore((s) => s.decrementFood)
   const clearTable = useCravingStore((s) => s.clearTable)
+  // Placeholder until the table renderer exists: one emoji per portion ordered.
+  const items = order.flatMap((line) =>
+    Array.from({ length: line.quantity }, (_, i) => ({ key: `${line.foodId}-${i}`, foodId: line.foodId })),
+  )
 
   return (
     <div className="studio">
@@ -34,15 +39,15 @@ export function Studio({ onExit }: { onExit: () => void }) {
               {items.map((item) => {
                 const food = FOODS_BY_ID[item.foodId]
                 return (
-                  <li key={item.id}>
+                  <li key={item.key}>
                     <button
                       type="button"
                       className="studio__item"
-                      onClick={() => removeItem(item.id)}
-                      aria-label={`Remove ${food.name}`}
-                      title={`Remove ${food.name}`}
+                      onClick={() => decrementFood(item.foodId)}
+                      aria-label={`Remove one ${food.name}`}
+                      title={`Remove one ${food.name}`}
                     >
-                      {food.emoji}
+                      <FoodArt food={food} />
                     </button>
                   </li>
                 )

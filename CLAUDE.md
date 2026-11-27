@@ -9,6 +9,7 @@ React 19, TypeScript, Vite, Zustand (state), oxlint. No backend.
 - `npm run dev` – dev server (port 5173; also defined in `.claude/launch.json` as `dev`)
 - `npm run lint` – oxlint
 - `npm run typecheck` – TypeScript checking
+- `npm test` – Vitest unit tests (plating rules)
 - `npm run build` – TypeScript checking and Vite production build
 
 ## Structure
