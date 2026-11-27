@@ -1,0 +1,42 @@
+.library {
+  grid-area: library; min-height: 0;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  background: var(--color-paper); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft); padding: var(--space-3);
+}
+.library h2 { font-size: 1.15rem; }
+.library__search {
+  width: 100%; padding: 10px 16px; font: inherit; color: var(--color-ink);
+  background: #fff; border: 2px solid var(--color-line); border-radius: 999px;
+  transition: border-color var(--duration);
+}
+.library__search:focus { outline: none; border-color: var(--color-tomato); }
+.library__chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.library__chip {
+  padding: 6px 12px; border: 0; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  background: transparent; color: var(--color-ink-soft); box-shadow: inset 0 0 0 2px var(--color-line);
+  transition: background var(--duration), color var(--duration), box-shadow var(--duration);
+}
+.library__chip:hover { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.library__chip--active, .library__chip--active:hover {
+  background: var(--color-ink); color: var(--color-paper); box-shadow: none;
+}
+.library__grid {
+  list-style: none; margin: 0; padding: var(--space-1);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-2);
+  overflow-y: auto; align-content: start;
+}
+.library__tile {
+  width: 100%; display: grid; justify-items: center; gap: 2px; padding: var(--space-2) var(--space-1);
+  background: #fff; border: 0; border-radius: var(--radius-sm); box-shadow: var(--shadow-soft);
+  transition: transform var(--duration) var(--ease-out), box-shadow var(--duration);
+}
+.library__tile:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: var(--shadow-lift); }
+.library__tile:active { transform: scale(0.94); }
+.library__emoji { font-size: 2rem; line-height: 1.2; }
+.library__name {
+  font-size: 0.7rem; font-weight: 500; color: var(--color-ink);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.library__empty { color: var(--color-ink-soft); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .library__tile { transition: none; } }

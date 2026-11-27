@@ -2,24 +2,24 @@ import { Button } from '../../components/Button'
 import './Landing.css'
 
 const STEPS = [
-  { emoji: '📸', title: 'Snap', text: 'Upload photos of the food you love.' },
-  { emoji: '✂️', title: 'Cut out', text: 'Backgrounds vanish in a click.' },
-  { emoji: '🍽️', title: 'Arrange', text: 'Set the table exactly how you like.' },
-  { emoji: '💌', title: 'Share', text: 'Export a PNG for friends and family.' },
+  { emoji: '🤤', title: 'Crave', text: 'Think about what you want to eat and drink right now.' },
+  { emoji: '👆', title: 'Pick', text: 'Choose everything you are craving from the menu.' },
+  { emoji: '🍽️', title: 'Arrange', text: 'Set it all out on a table.' },
+  { emoji: '💌', title: 'Share', text: 'Send your craving card to your friends.' },
 ]
 
 export function Landing({ onStart }: { onStart: () => void }) {
   return (
     <main className="landing">
       <section className="landing__hero">
-        <p className="landing__eyebrow">A playful virtual meal creator</p>
+        <p className="landing__eyebrow">What are you craving?</p>
         <h1 className="landing__title">
-          Set the table.
+          Pile it on.
           <br />
-          <em>Share the feast.</em>
+          <em>Tell your friends.</em>
         </h1>
         <p className="landing__lede">
-          Turn your food photos into a beautifully arranged dinner, no kitchen required.
+          Put together everything you want to eat and drink right now, then share it as a card.
         </p>
         <Button onClick={onStart}>Start creating</Button>
       </section>

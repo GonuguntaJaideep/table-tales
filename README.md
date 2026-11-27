@@ -1,6 +1,6 @@
 # Table Tales
 
-A playful virtual meal creator: upload food photos, remove their backgrounds, arrange them on a dining table, and export the result as a PNG. Frontend-only (React + TypeScript + Vite).
+A playful craving builder: pick the foods and drinks you want right now from a library, arrange them on a dining table, add a note, and export a shareable card as a PNG. Frontend-only (React + TypeScript + Vite).
 
 ## Commands
 
@@ -12,8 +12,8 @@ A playful virtual meal creator: upload food photos, remove their backgrounds, ar
 ## Structure
 
 - `src/app` app shell
-- `src/features/*` one folder per feature (landing, studio, tray, canvas, tables)
+- `src/features/*` one folder per feature (landing, studio, library, canvas, tables)
 - `src/components` shared UI pieces (Button)
 - `src/styles` design tokens and global CSS
 - `src/lib` pure helpers
-- `src/store` shared state (added in a later milestone)
+- `src/store` shared state (Zustand)

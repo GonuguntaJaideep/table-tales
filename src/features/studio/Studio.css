@@ -1,9 +1,9 @@
 .studio {
   height: 100%;
   display: grid;
-  grid-template-columns: 280px 1fr 200px;
-  grid-template-rows: auto 1fr;
-  grid-template-areas: 'bar bar bar' 'tray stage tables';
+  grid-template-columns: 340px 1fr 200px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'bar bar bar' 'library stage tables';
   gap: var(--space-3);
   padding: var(--space-3);
 }
@@ -28,6 +28,21 @@
     repeating-linear-gradient(92deg, rgb(255 255 255 / 0.05) 0 3px, transparent 3px 11px),
     linear-gradient(135deg, var(--color-wood), var(--color-wood-deep));
 }
+.studio__actions { display: flex; gap: var(--space-2); }
+.studio__empty { text-align: center; }
+.studio__items {
+  list-style: none; margin: 0; padding: var(--space-4); max-height: 100%; overflow-y: auto;
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: var(--space-3);
+}
+.studio__item {
+  font-size: 4rem; line-height: 1; padding: var(--space-2); background: none; border: 0;
+  border-radius: var(--radius-md); filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.35));
+  animation: drop-in 420ms var(--ease-out) both;
+  transition: transform var(--duration) var(--ease-out);
+}
+.studio__item:hover { transform: scale(1.12) rotate(-4deg); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-24px) scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .studio__item { animation: none; } }
 .studio__swatches { display: grid; gap: var(--space-2); }
 .swatch { height: 56px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.08); }
 .swatch--wood { background: linear-gradient(135deg, var(--color-wood), var(--color-wood-deep)); }
@@ -35,9 +50,15 @@
 .swatch--slate { background: #3b4048; }
 @media (max-width: 860px) {
   .studio {
-    grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: 'bar' 'tray' 'stage' 'tables';
+    grid-template-columns: 1fr; grid-template-rows: auto auto auto auto;
+    grid-template-areas: 'bar' 'stage' 'library' 'tables';
     height: auto; min-height: 100%;
   }
-  .studio__stage { min-height: 50vh; }
+  /* Table first so you always see what you picked; library scrolls beneath it. */
+  .studio__stage { height: 42vh; min-height: 260px; }
+  .library { max-height: 55vh; }
+  .studio__brand { font-size: 1.25rem; white-space: nowrap; }
+  .studio__actions .btn { padding: 8px 14px; font-size: 0.85rem; white-space: nowrap; }
+  .studio__swatches { grid-auto-flow: column; }
+  .studio__item { font-size: 3rem; }
 }
