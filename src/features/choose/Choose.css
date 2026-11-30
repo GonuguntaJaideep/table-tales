@@ -1,20 +1,23 @@
 .choose {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 380px;
+  /* The picks column is closed until you pick something, then eases open. */
+  grid-template-columns: minmax(0, 1fr) 0fr;
+  transition: grid-template-columns 380ms var(--ease-out), column-gap 380ms var(--ease-out);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas: 'bar bar' 'library picks';
-  gap: var(--space-3);
+  column-gap: 0;
   padding: var(--space-3);
 }
-.choose__bar { grid-area: bar; display: flex; justify-content: space-between; align-items: center; }
+.choose--has-picks { grid-template-columns: minmax(0, 1fr) 380px; column-gap: var(--space-3); }
+.choose__bar { grid-area: bar; display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); }
 .choose__brand {
   background: none; border: 0; font-family: var(--font-display);
   font-size: 1.6rem; font-weight: 700; color: var(--color-ink);
 }
 @media (max-width: 860px) {
-  .choose {
-    grid-template-columns: 1fr; grid-template-rows: auto auto auto;
+  .choose, .choose--has-picks {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: var(--space-3); column-gap: 0;
     grid-template-areas: 'bar' 'picks' 'library';
     height: auto; min-height: 100%;
   }
@@ -23,3 +26,4 @@
   .library { max-height: none; }
   .choose__brand { font-size: 1.25rem; white-space: nowrap; }
 }
+@media (prefers-reduced-motion: reduce) { .choose { transition: none; } }

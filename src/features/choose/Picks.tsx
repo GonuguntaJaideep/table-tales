@@ -26,45 +26,37 @@ export function Picks({ onAdd, onPlate }: Props) {
     <aside className="picks">
       <h2>Your craving</h2>
 
-      {order.length === 0 ? (
-        <div className="picks__empty">
-          <span aria-hidden>🤤</span>
-          <p>Nothing yet.</p>
-          <small>Tap a food or drink to add it.</small>
-        </div>
-      ) : (
-        <ul className="picks__list">
-          {order.map((line) => {
-            const food = FOODS_BY_ID[line.foodId]
-            return (
-              <li key={line.foodId} className="pick">
-                <span className="pick__art" aria-hidden><FoodArt food={food} /></span>
-                <div className="pick__text">
-                  <span className="pick__name">{food.name}</span>
-                  <span className="pick__vessel">{vesselLabel(food)}</span>
-                </div>
-                <div className="pick__stepper">
-                  <button type="button" aria-label={`Remove one ${food.name}`} onClick={() => decrementFood(food.id)}>
-                    −
-                  </button>
-                  <span className="pick__qty" aria-label={`${line.quantity} ${food.name}`}>{line.quantity}</span>
-                  <button type="button" aria-label={`Add one ${food.name}`} onClick={() => onAdd(food.id)}>
-                    +
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className="pick__remove"
-                  aria-label={`Remove all ${food.name}`}
-                  onClick={() => removeFood(food.id)}
-                >
-                  ×
+      <ul className="picks__list">
+        {order.map((line) => {
+          const food = FOODS_BY_ID[line.foodId]
+          return (
+            <li key={line.foodId} className="pick">
+              <span className="pick__art" aria-hidden><FoodArt food={food} /></span>
+              <div className="pick__text">
+                <span className="pick__name">{food.name}</span>
+                <span className="pick__vessel">{vesselLabel(food)}</span>
+              </div>
+              <div className="pick__stepper">
+                <button type="button" aria-label={`Remove one ${food.name}`} onClick={() => decrementFood(food.id)}>
+                  −
                 </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                <span className="pick__qty" aria-label={`${line.quantity} ${food.name}`}>{line.quantity}</span>
+                <button type="button" aria-label={`Add one ${food.name}`} onClick={() => onAdd(food.id)}>
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                className="pick__remove"
+                aria-label={`Remove all ${food.name}`}
+                onClick={() => removeFood(food.id)}
+              >
+                ×
+              </button>
+            </li>
+          )
+        })}
+      </ul>
 
       <div className="picks__footer">
         <CapacityMeter table={table} />

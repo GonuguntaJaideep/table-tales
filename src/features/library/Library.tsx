@@ -1,14 +1,62 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '../../lib/classNames'
+import { useCravingStore } from '../../store/useCravingStore'
 import { FoodArt } from './FoodArt'
-import { CATEGORIES, FOODS, type Category } from './foods'
+import { CATEGORIES, FOODS, FOODS_BY_ID, type Category } from './foods'
 import './Library.css'
 
-/** The left panel: search and browse foods, click one to add it.
+/** The three foods offered as a starting point on the first view. */
+const SUGGESTION_IDS = ['spaghetti', 'pizza', 'coffee']
+
+function SearchField({
+  value, onChange, onFocus, label, size = 'large', focusOnMount = false,
+}: {
+  value: string
+  onChange: (value: string) => void
+  onFocus?: () => void
+  label: string
+  size?: 'large' | 'small'
+  /** Take over keyboard focus (cursor at the end) when this field first appears. */
+  focusOnMount?: boolean
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const el = input.current
+    if (focusOnMount && el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) }
+  }, [focusOnMount])
+  return (
+    <label className={cx('search', `search--${size}`)}>
+      <svg className="search__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+        <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <input
+        ref={input}
+        className="search__input"
+        type="search"
+        placeholder="Search foods and drinks"
+        aria-label={label}
+        autoComplete="off"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
+      />
+    </label>
+  )
+}
+
+/** The main panel. It starts as a calm "what are you craving?" prompt with a few ideas, and
+    opens into the full searchable catalogue as soon as you search, explore, or pick something.
     Adding is handled by the parent, so it can react when the table is full. */
 export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
+  const order = useCravingStore((s) => s.order)
+  const [exploring, setExploring] = useState(false)
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
+  // True when the catalogue was opened by using the search box, so its own search box takes over typing.
+  const [searchOpened, setSearchOpened] = useState(false)
+
+  const quantities = useMemo(() => Object.fromEntries(order.map((l) => [l.foodId, l.quantity])), [order])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -17,18 +65,64 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
     )
   }, [category, query])
 
-  return (
-    <section className="library" aria-label="Foods and drinks">
-      <h2 tabIndex={-1} data-screen-focus>What are you craving?</h2>
+  // Picking something always opens the catalogue, so you can keep going.
+  const showCatalogue = exploring || order.length > 0
 
-      <input
-        className="library__search"
-        type="search"
-        placeholder="Search foods and drinks"
-        aria-label="Search foods and drinks"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+  function add(foodId: string) {
+    setExploring(true)
+    onAdd(foodId)
+  }
+
+  if (!showCatalogue) {
+    return (
+      <section className="library library--discovery" aria-label="Foods and drinks">
+        <div className="discovery">
+          <p className="discovery__eyebrow">A little inspiration to get started</p>
+          <h1 tabIndex={-1} data-screen-focus>What are you craving today?</h1>
+          <p className="discovery__intro">
+            Something comforting, something fresh, or a little treat? Start with a craving
+            and we&rsquo;ll help you build your plate.
+          </p>
+
+          <SearchField
+            label="Search foods and drinks"
+            value={query}
+            onChange={(v) => { setQuery(v); setSearchOpened(true); setExploring(true) }}
+            onFocus={() => { setSearchOpened(true); setExploring(true) }}
+          />
+
+          <p className="discovery__label">A few ideas to start with</p>
+          <ul className="discovery__ideas">
+            {SUGGESTION_IDS.map((id) => {
+              const food = FOODS_BY_ID[id]
+              return (
+                <li key={id}>
+                  <button type="button" className="idea" onClick={() => add(id)} aria-label={`Add ${food.name}`}>
+                    <span className="idea__art" aria-hidden><FoodArt food={food} /></span>
+                    {food.name}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          <button type="button" className="discovery__explore" onClick={() => setExploring(true)}>
+            Explore all foods <span aria-hidden>&rarr;</span>
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className="library library--catalogue" aria-label="Foods and drinks">
+      <div className="catalogue__head">
+        <div>
+          <h2 tabIndex={-1} data-screen-focus>Find your favourites</h2>
+          <p className="catalogue__sub">Pick anything that sounds good. You can adjust it later.</p>
+        </div>
+        <SearchField label="Search foods and drinks" size="small" value={query} onChange={setQuery} focusOnMount={searchOpened} />
+      </div>
 
       <div className="library__chips" role="group" aria-label="Categories">
         {(['All', ...CATEGORIES] as const).map((name) => (
@@ -45,22 +139,26 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="library__empty">Nothing matches "{query}". Try another word.</p>
+        <p className="library__empty">Nothing matches &ldquo;{query}&rdquo;. Try another word.</p>
       ) : (
         <ul className="library__grid">
-          {visible.map((food) => (
-            <li key={food.id}>
-              <button
-                type="button"
-                className="library__tile"
-                onClick={() => onAdd(food.id)}
-                aria-label={`Add ${food.name}`}
-              >
-                <span className="library__emoji"><FoodArt food={food} /></span>
-                <span className="library__name">{food.name}</span>
-              </button>
-            </li>
-          ))}
+          {visible.map((food) => {
+            const qty = quantities[food.id] ?? 0
+            return (
+              <li key={food.id}>
+                <button
+                  type="button"
+                  className={cx('library__tile', qty > 0 && 'library__tile--picked')}
+                  onClick={() => add(food.id)}
+                  aria-label={qty > 0 ? `Add ${food.name} (${qty} picked)` : `Add ${food.name}`}
+                >
+                  {qty > 0 && <span className="library__badge" aria-hidden>{qty}</span>}
+                  <span className="library__emoji"><FoodArt food={food} /></span>
+                  <span className="library__name">{food.name}</span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
