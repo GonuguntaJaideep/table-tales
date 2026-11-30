@@ -38,16 +38,22 @@ export type Food = PlateFood | BowlFood | DrinkFood
 
 type Options = { hearty?: boolean; builtInVessel?: boolean }
 
-const emoji = (e: string): FoodArt => ({ kind: 'emoji', emoji: e })
+// Cut-out photos live in ./images/<food-id>.webp (made by scripts/food-images/fetch.py).
+// A food uses its photo when one exists and falls back to its emoji otherwise.
+const IMAGES = import.meta.glob('./images/*.webp', { eager: true, import: 'default' }) as Record<string, string>
+const artFor = (id: string, e: string): FoodArt => {
+  const src = IMAGES[`./images/${id}.webp`]
+  return src ? { kind: 'image', src } : { kind: 'emoji', emoji: e }
+}
 
 const plate = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
-  id, name, category, art: emoji(e), vessel: 'plate', ...opts,
+  id, name, category, art: artFor(id, e), vessel: 'plate', ...opts,
 })
 const bowl = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
-  id, name, category, art: emoji(e), vessel: 'bowl', builtInVessel: opts.builtInVessel,
+  id, name, category, art: artFor(id, e), vessel: 'bowl', builtInVessel: opts.builtInVessel,
 })
 const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle, liquid: string): Food => ({
-  id, name, category: 'Drinks', art: emoji(e), vessel: 'drink', drinkStyle, liquid, builtInVessel: true,
+  id, name, category: 'Drinks', art: artFor(id, e), vessel: 'drink', drinkStyle, liquid, builtInVessel: true,
 })
 
 export const FOODS: Food[] = [
