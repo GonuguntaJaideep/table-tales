@@ -222,7 +222,9 @@ export function createClickRipples(
       cancelAnimationFrame(raf)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(prog)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      // Do not call loseContext() here: React's dev double-mount would reuse this same canvas,
+      // and getContext() would hand back the dead context (a grey, broken canvas). The canvas
+      // is removed with the intro, which frees the context on its own.
     },
   }
 }
