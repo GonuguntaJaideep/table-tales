@@ -1,0 +1,28 @@
+/* Fonts are bundled in ./assets, so no public/ folder setup is needed. */
+@font-face { font-family: 'Aktura'; src: url('./assets/Aktura-Regular.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Manrope'; font-weight: 600; src: url('./assets/Manrope-SemiBold.ttf') format('truetype'); font-display: block; }
+
+/* Everything is scoped to .fc-landing: no global resets, nothing leaks into the host project. */
+.fc-landing, .fc-landing *, .fc-landing *::before, .fc-landing *::after { box-sizing: border-box; }
+.fc-landing { position: fixed; inset: 0; background: #000; overflow: hidden; }
+.fc-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Heading: exact viewport centre. The blend lives on the wrapper so animating opacity/transform on the child can't break it. */
+.fc-heading-blend { position: absolute; top: 50%; left: 50%; width: max-content; max-width: 90vw; transform: translate(-50%, -50%); mix-blend-mode: difference; text-align: center; pointer-events: none; z-index: 2; }
+.fc-heading { margin: 0; font-family: 'Aktura', serif; font-weight: 400; font-size: clamp(48px, 11vw, 128px); line-height: 1.1; color: #fff; text-wrap: balance; }
+
+/* CTA label / click target, centred on the WebGL glass pill. */
+.fc-cta-anchor { position: absolute; transform: translate(-50%, -50%); }
+.fc-cta {
+  display: grid; place-items: center; padding: 12px 24px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  font-family: 'Manrope', sans-serif; font-weight: 600; font-size: 16px; line-height: normal; letter-spacing: 0; color: #fff;
+}
+.fc-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.fc-sound-btn { position: absolute; left: 16px; bottom: 16px; z-index: 40; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45); color: #fff; font: 600 13px 'Manrope', sans-serif; cursor: pointer; backdrop-filter: blur(8px); }
+.fc-sound-btn:hover { background: rgba(0,0,0,.65); }
+
+/* During the dissolve, the particle canvas replaces the live page. */
+.fc-landing.is-dissolving .fc-bg,
+.fc-landing.is-dissolving .fc-heading-blend,
+.fc-landing.is-dissolving .fc-sound-btn { visibility: hidden; }

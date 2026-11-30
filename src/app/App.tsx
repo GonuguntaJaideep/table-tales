@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Card } from '../features/card/Card'
 import { Choose } from '../features/choose/Choose'
-import { Landing } from '../features/landing/Landing'
+import LandingPage from '../features/landing/LandingPage'
 import { useView } from './useView'
 
 /** Top level: shows whichever of the three screens the address points at. */
@@ -20,7 +20,7 @@ export function App() {
     document.querySelector<HTMLElement>('[data-screen-focus]')?.focus({ preventScroll: true })
   }, [view])
 
-  if (view === 'landing') return <Landing onStart={() => go('choose')} />
+  if (view === 'landing') return <LandingPage onComplete={() => go('choose')} />
   if (view === 'choose') return <Choose onExit={() => go('landing')} onPlate={() => go('card')} />
   return <Card onBack={() => go('choose')} />
 }
