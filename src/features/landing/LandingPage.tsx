@@ -11,8 +11,9 @@ const FluidGlass = FluidGlassJs as unknown as React.ComponentType<Record<string,
 const DEFAULT_VIDEO = new URL('./assets/video.mp4', import.meta.url).href;
 const DEFAULT_AUDIO = new URL('./assets/final_audio.mp3', import.meta.url).href;
 const CTA_W = 194, CTA_H = 57, GAP = 32;
-const INTRO_FADE_MS = 2400; // intro elements fade 1 -> 0 (keep in step with the transition in landing.css)
+const INTRO_FADE_MS = 1200; // intro elements fade 1 -> 0 (keep in step with the transition in landing.css)
 const BLACK_MS = 2400;      // plain black before the video starts
+const AUDIO_FADE_OUT_MS = DISSOLVE_PRESET.movement.duration_ms; // soundtrack fades out over the dissolve when the button is clicked
 const VIDEO_FADE_IN_MS = 2400; // video opacity 0 -> 1. The heading and button start when this ends.
 
 export interface LandingPageProps {
@@ -175,6 +176,16 @@ export default function LandingPage({
     busy.current = true;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { onComplete?.(); busy.current = false; return; } // skip the particle effect
     players.heading.stop(); players.cta.stop();
+    // Fade the soundtrack out over the same time the page takes to dissolve.
+    const fadeStart = performance.now();
+    const fade = (now: number) => {
+      const audio = audioRef.current;
+      if (!audio) return; // landing page already unmounted
+      const p = Math.min(1, (now - fadeStart) / AUDIO_FADE_OUT_MS);
+      audio.volume = 1 - p;
+      if (p < 1) requestAnimationFrame(fade);
+    };
+    requestAnimationFrame(fade);
     await new Promise((r) => requestAnimationFrame(() => r(null))); // let FluidGlass draw so the capture is current
     try {
       const { cleanup } = await runDissolve({ glCanvas, heading: h, cta }, DISSOLVE_PRESET, () => root.classList.add('is-dissolving'));

@@ -846,6 +846,8 @@ const FluidGlass = ({
           media.ready = true;
           wake();
         });
+        // The render loop sleeps while the video is paused; wake it the moment playback really starts (e.g. after a hold).
+        clip.addEventListener('playing', () => { if (media.clip === clip) wake(); });
         if (!hold) clip.play().catch(() => {});
         media.clip = clip;
       } else {

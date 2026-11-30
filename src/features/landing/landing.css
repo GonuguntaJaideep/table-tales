@@ -28,7 +28,7 @@
 .fc-landing.is-dissolving .fc-sound-btn { visibility: hidden; }
 
 /* Intro screen: sits above everything, fades out when it ends. The progress line is deliberately thin and wordless. */
-.fc-intro { position: absolute; inset: 0; z-index: 60; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; background: #000; color: #fff; text-align: center; transition: opacity 2.4s linear; }
+.fc-intro { position: absolute; inset: 0; z-index: 60; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; background: #000; color: #fff; text-align: center; transition: opacity 1.2s linear; }
 .fc-intro.is-ending { opacity: 0; pointer-events: none; }
 .fc-intro__title { margin: 0; opacity: .64; font-family: 'Aktura', serif; font-size: clamp(36px, 7vw, 72px); line-height: 1.1; text-wrap: balance; }
 .fc-intro__hint { margin: 0; font: 600 14px 'Manrope', sans-serif; color: rgba(255,255,255,.6); }
