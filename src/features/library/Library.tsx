@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
+import { addToOrder } from '../plating/order'
+import { PLATING } from '../plating/config'
+import { vesselLabel } from '../plating/labels'
 import { FoodArt } from './FoodArt'
 import { CATEGORIES, FOODS, FOODS_BY_ID, type Category } from './foods'
+import { TableStrip } from './TableStrip'
+import { VesselIcon } from './VesselIcon'
 import './Library.css'
 
 /** The three foods offered as a starting point on the first view. */
@@ -58,6 +63,16 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
 
   const quantities = useMemo(() => Object.fromEntries(order.map((l) => [l.foodId, l.quantity])), [order])
 
+  // Which foods the table can't take right now (and why), so those tiles can say so before they are tapped.
+  const blocked = useMemo(() => {
+    const map: Record<string, 'full' | 'max'> = {}
+    for (const f of FOODS) {
+      const r = addToOrder(order, f.id)
+      if (!r.ok) map[f.id] = r.reason === 'max-quantity' ? 'max' : 'full'
+    }
+    return map
+  }, [order])
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return FOODS.filter(
@@ -77,7 +92,6 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
     return (
       <section className="library library--discovery" aria-label="Foods and drinks">
         <div className="discovery">
-          <p className="discovery__eyebrow">A little inspiration to get started</p>
           <h1 tabIndex={-1} data-screen-focus>What are you craving today?</h1>
           <p className="discovery__intro">
             Something comforting, something fresh, or a little treat? Start with a craving
@@ -119,10 +133,15 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
       <div className="catalogue__head">
         <div>
           <h2 tabIndex={-1} data-screen-focus>Find your favourites</h2>
-          <p className="catalogue__sub">Pick anything that sounds good. You can adjust it later.</p>
+          <p className="catalogue__sub">
+            Your table fits {PLATING.maxPlates} plates, {PLATING.maxBowls} bowls and {PLATING.maxDrinks} drinks.
+            Hearty dishes take up two portions of a plate.
+          </p>
         </div>
         <SearchField label="Search foods and drinks" size="small" value={query} onChange={setQuery} focusOnMount={searchOpened} />
       </div>
+
+      <TableStrip />
 
       <div className="library__chips" role="group" aria-label="Categories">
         {(['All', ...CATEGORIES] as const).map((name) => (
@@ -144,14 +163,23 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
         <ul className="library__grid">
           {visible.map((food) => {
             const qty = quantities[food.id] ?? 0
+            const why = blocked[food.id]
+            const label = `Add ${food.name}, ${vesselLabel(food).toLowerCase()}`
             return (
               <li key={food.id}>
                 <button
                   type="button"
-                  className={cx('library__tile', qty > 0 && 'library__tile--picked')}
+                  className={cx('library__tile', qty > 0 && 'library__tile--picked', why && 'library__tile--blocked')}
                   onClick={() => add(food.id)}
-                  aria-label={qty > 0 ? `Add ${food.name} (${qty} picked)` : `Add ${food.name}`}
+                  // Still tappable on purpose: tapping a blocked tile explains why in the message at the bottom.
+                  aria-disabled={why ? true : undefined}
+                  aria-label={
+                    label +
+                    (qty > 0 ? ` (${qty} picked)` : '') +
+                    (why === 'full' ? ' (table is full for this)' : why === 'max' ? ' (most for one food)' : '')
+                  }
                 >
+                  <span className="library__pip" aria-hidden><VesselIcon kind={food.vessel} size={14} /></span>
                   {qty > 0 && <span className="library__badge" aria-hidden>{qty}</span>}
                   <span className="library__emoji"><FoodArt food={food} /></span>
                   <span className="library__name">{food.name}</span>

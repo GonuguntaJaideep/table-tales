@@ -17,6 +17,9 @@
   /* Type */
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
+  /* Night screens (landing world): Aktura display + Manrope UI. */
+  --font-night-display: 'Aktura', Georgia, serif;
+  --font-night-ui: 'Manrope', 'Inter', system-ui, sans-serif;
 
   /* Space and shape */
   --space-1: 4px;
