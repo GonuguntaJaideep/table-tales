@@ -104,7 +104,6 @@
 /* The table can't take this one right now: quieter, no lift. Still tappable, so it can explain itself. */
 .library__tile--blocked { opacity: 0.55; }
 .library__tile--blocked:hover { transform: none; border-color: var(--color-line); box-shadow: var(--shadow-soft); }
-.library__pip { position: absolute; top: 7px; left: 8px; display: grid; color: var(--color-ink-soft); }
 .library__badge {
   position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px;
   display: grid; place-items: center; border-radius: 999px;

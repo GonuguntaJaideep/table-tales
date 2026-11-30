@@ -7,7 +7,6 @@ import { vesselLabel } from '../plating/labels'
 import { FoodArt } from './FoodArt'
 import { CATEGORIES, FOODS, FOODS_BY_ID, type Category } from './foods'
 import { TableStrip } from './TableStrip'
-import { VesselIcon } from './VesselIcon'
 import './Library.css'
 
 /** The three foods offered as a starting point on the first view. */
@@ -179,7 +178,6 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
                     (why === 'full' ? ' (table is full for this)' : why === 'max' ? ' (most for one food)' : '')
                   }
                 >
-                  <span className="library__pip" aria-hidden><VesselIcon kind={food.vessel} size={14} /></span>
                   {qty > 0 && <span className="library__badge" aria-hidden>{qty}</span>}
                   <span className="library__emoji"><FoodArt food={food} /></span>
                   <span className="library__name">{food.name}</span>
