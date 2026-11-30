@@ -248,8 +248,8 @@ export default function LandingPage({
           {sound ? '🔊 Sound on' : '🔇 Sound off'}
         </button>
       )}
-      {/* Outside the intro overlay on purpose: the intro fades out and unmounts, which used to cut ripples short. */}
-      <RippleOverlay />
+      {/* Outside the intro overlay on purpose (it unmounts and would cut ripples short), but gone once the video starts. */}
+      {phase !== 'play' && <RippleOverlay />}
     </main>
   );
 }
