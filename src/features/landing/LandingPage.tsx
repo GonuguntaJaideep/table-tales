@@ -237,7 +237,6 @@ export default function LandingPage({
 
       {(phase === 'intro' || phase === 'fadeout') && (
         <div className={`fc-intro${phase === 'fadeout' ? ' is-ending' : ''}`} aria-hidden={phase === 'fadeout'}>
-          <RippleOverlay />
           <p className="fc-intro__title">Best with sound on</p>
           <p className="fc-intro__hint">Turn your volume up, then tap anywhere</p>
           <span className="fc-intro__line" style={{ animationDuration: `${introSeconds}s` }} />
@@ -249,6 +248,8 @@ export default function LandingPage({
           {sound ? '🔊 Sound on' : '🔇 Sound off'}
         </button>
       )}
+      {/* Outside the intro overlay on purpose: the intro fades out and unmounts, which used to cut ripples short. */}
+      <RippleOverlay />
     </main>
   );
 }

@@ -45,10 +45,21 @@ float height(vec2 p) {
     if (r.z < 0.0) continue;
     float age = u_time - r.z;
     if (age < 0.0 || age > u_life) continue;
-    float d    = distance(p, r.xy);
-    float ring = d - age * u_ringSpeed;
-    float amp  = exp(-age * u_decay) * exp(-abs(ring) * 16.0) * u_amplitude;
-    h += amp * sin(ring * u_wavelength - age * 4.0);
+    float d = distance(p, r.xy);
+    // k = how far behind the travelling front this pixel is.
+    float k = age * u_ringSpeed - d;
+    if (k < -0.1 || k > 0.45) continue;
+    // A click makes three crests: a full one, a softer one, and a thin last one.
+    float c1 = exp(-pow(k / 0.05, 2.0));
+    float c2 = 0.55 * exp(-pow((k - 0.15) / 0.05, 2.0));
+    float c3 = 0.4 * exp(-pow((k - 0.27) / 0.016, 2.0));
+    // Slow fade with distance and age, then a long soft goodbye, so it can cross the whole page.
+    float env = exp(-age * u_decay * 0.3)
+              * (1.0 - smoothstep(u_life * 0.55, u_life, age))
+              * (0.45 + 0.55 / (1.0 + d * 1.4));
+    // Smooth window so the edge of the wave packet never makes a hard line.
+    float win = smoothstep(-0.1, -0.02, k) * (1.0 - smoothstep(0.33, 0.45, k));
+    h += u_amplitude * 2.0 * env * win * (c1 + c2 + c3);
   }
   return h;
 }
@@ -67,14 +78,14 @@ void main() {
   // Highlight where the surface faces the light; soft shade where it faces away.
   vec3  light = normalize(vec3(0.35, 0.5, 0.8));
   float spec  = pow(max(dot(n, light), 0.0), 18.0);
-  float hi    = clamp(spec * u_specular * 1.1, 0.0, 0.85);
+  float hi    = clamp(spec * u_specular * 1.6, 0.0, 0.9);
 
   // Soft sheen wherever the surface is tilted at all, so the whole ring catches light.
   float slope = length(vec2(h - hx, h - hy)) / e;
-  float sheen = clamp(slope * 0.16, 0.0, 0.22);
+  float sheen = smoothstep(2.0, 8.0, slope) * 0.32;
 
   vec2  l2    = normalize(light.xy);
-  float lo    = clamp(max(-dot(n.xy, l2), 0.0) * u_shade, 0.0, 0.28);
+  float lo    = clamp(max(-dot(n.xy, l2), 0.0) * u_shade, 0.0, 0.16);
 
   // Premultiplied: white highlight + black shade, no hue.
   float lit = clamp(hi + sheen, 0.0, 0.9);
@@ -82,6 +93,9 @@ void main() {
 }
 `
 }
+
+// The reference ringSpeed is kept as is; this scales it so one ripple reaches the far corner of the screen.
+const TRAVEL = 1.05
 
 const UNIFORMS = [
   'res', 'time', 'amplitude', 'ringSpeed', 'decay', 'wavelength',
@@ -128,7 +142,7 @@ export function createClickRipples(
   if (!maybeGl) return null
   const gl: WebGLRenderingContext = maybeGl
 
-  const feel: RippleWave & { life: number; shade: number } = { life: 4, shade: 8, ...wave }
+  const feel: RippleWave & { life: number; shade: number } = { life: 6.5, shade: 8, ...wave }
   const ripples = new Float32Array(maxRipples * 3).fill(-1)
   let cursor = 0
 
@@ -157,7 +171,7 @@ export function createClickRipples(
   const u: Record<string, WebGLUniformLocation | null> = {}
   for (const name of UNIFORMS) u[name] = gl.getUniformLocation(prog, `u_${name}`)
   gl.uniform1f(u.amplitude, feel.amplitude)
-  gl.uniform1f(u.ringSpeed, feel.ringSpeed)
+  gl.uniform1f(u.ringSpeed, feel.ringSpeed * TRAVEL)
   gl.uniform1f(u.decay, feel.decay)
   gl.uniform1f(u.wavelength, feel.wavelength)
   gl.uniform1f(u.life, feel.life)
