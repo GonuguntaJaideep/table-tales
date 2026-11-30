@@ -10,6 +10,9 @@ const FluidGlass = FluidGlassJs as unknown as React.ComponentType<Record<string,
 
 const DEFAULT_VIDEO = new URL('./assets/video.mp4', import.meta.url).href;
 const CTA_W = 194, CTA_H = 57, GAP = 32;
+const INTRO_FADE_MS = 1600; // intro elements fade 1 -> 0
+const BLACK_MS = 1600;      // plain black before the video starts
+const VIDEO_FADE_IN_MS = 2000; // video opacity 0 -> 1
 
 export interface LandingPageProps {
   /** Background video (should contain an audio track if you want sound). Defaults to the bundled video. */
@@ -39,7 +42,7 @@ export default function LandingPage({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<[number, number]>([0.5, 0.62]); // lens centre, fraction of viewport
-  const lens = useRef({ offsetY: 0, opacity: 1 });               // read by the WebGL lens every frame
+  const lens = useRef({ offsetY: 0, opacity: 1, mediaFade: 0, holdVideo: introSeconds > 0 }); // holdVideo keeps the video paused until the intro is over               // read by the WebGL lens every frame
 
   const players = useMemo(() => ({
     heading: new Player((v: Values) => {
@@ -80,26 +83,44 @@ export default function LandingPage({
       if ((e.target as Element)?.closest?.('.fc-sound-btn')) return;
       setSound(true);
       const clip = clipRef.current;
-      if (clip) { clip.muted = false; clip.play().catch(() => {}); }
+      if (clip) { clip.muted = false; if (!lens.current.holdVideo) clip.play().catch(() => {}); }
     };
     addEventListener('pointerdown', first, { once: true });
     addEventListener('keydown', first, { once: true });
     return () => { removeEventListener('pointerdown', first); removeEventListener('keydown', first); };
   }, []);
 
-  /* ---------- Intro screen ----------
-     Sits on top while the video loads. A click, tap or key press ends it early (and, being a user gesture,
-     also lets the sound start); otherwise it ends by itself after introSeconds. */
-  const [introEnding, setIntroEnding] = useState(introSeconds <= 0);
-  const [introGone, setIntroGone] = useState(introSeconds <= 0);
+  /* ---------- Intro sequence ----------
+     intro   : "sound on" screen. A click / tap / key press ends it early (and, being a gesture, lets sound start).
+     fadeout : everything on the intro fades 1 -> 0.
+     black   : plain black screen.
+     play    : the video starts and fades in; the heading and button animate in. */
+  const [phase, setPhase] = useState<'intro' | 'fadeout' | 'black' | 'play'>(introSeconds > 0 ? 'intro' : 'play');
   useEffect(() => {
-    if (introEnding) { const t = setTimeout(() => setIntroGone(true), 900); return () => clearTimeout(t); }
-    const end = () => setIntroEnding(true);
-    const t = setTimeout(end, introSeconds * 1000);
-    addEventListener('pointerdown', end, { once: true });
-    addEventListener('keydown', end, { once: true });
-    return () => { clearTimeout(t); removeEventListener('pointerdown', end); removeEventListener('keydown', end); };
-  }, [introEnding, introSeconds]);
+    if (phase === 'intro') {
+      const end = () => setPhase('fadeout');
+      const t = setTimeout(end, introSeconds * 1000);
+      addEventListener('pointerdown', end, { once: true });
+      addEventListener('keydown', end, { once: true });
+      return () => { clearTimeout(t); removeEventListener('pointerdown', end); removeEventListener('keydown', end); };
+    }
+    if (phase === 'fadeout') { const t = setTimeout(() => setPhase('black'), INTRO_FADE_MS); return () => clearTimeout(t); }
+    if (phase === 'black') { const t = setTimeout(() => setPhase('play'), BLACK_MS); return () => clearTimeout(t); }
+    // phase === 'play': release the video from the start and fade it in.
+    const l = lens.current;
+    l.holdVideo = false;
+    const clip = clipRef.current;
+    if (clip) { clip.currentTime = 0; clip.play().catch(() => {}); }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / VIDEO_FADE_IN_MS);
+      l.mediaFade = p;
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, introSeconds]);
 
   /* ---------- Entrance animation ---------- */
   const replay = useCallback(() => {
@@ -118,11 +139,11 @@ export default function LandingPage({
   }, []);
 
   useEffect(() => {
-    if (!introEnding) return; // the heading and button wait for the intro to finish
+    if (phase !== 'play') return; // the heading and button wait until the video starts
     let alive = true;
     document.fonts.ready.then(() => alive && replay());
     return () => { alive = false; players.heading.stop(); players.cta.stop(); };
-  }, [players, replay, introEnding]);
+  }, [players, replay, phase]);
 
   // Keep the CTA exactly GAP below the heading (layout height ignores the entrance transform).
   useLayoutEffect(() => {
@@ -198,8 +219,8 @@ export default function LandingPage({
         <h1 ref={headingRef} className="fc-heading" tabIndex={-1} data-screen-focus>{heading}</h1>
       </div>
 
-      {!introGone && (
-        <div className={`fc-intro${introEnding ? ' is-ending' : ''}`} aria-hidden={introEnding}>
+      {(phase === 'intro' || phase === 'fadeout') && (
+        <div className={`fc-intro${phase === 'fadeout' ? ' is-ending' : ''}`} aria-hidden={phase === 'fadeout'}>
           <p className="fc-intro__title">Best with sound on</p>
           <p className="fc-intro__hint">Turn your volume up, then tap anywhere</p>
           <span className="fc-intro__line" style={{ animationDuration: `${introSeconds}s` }} />

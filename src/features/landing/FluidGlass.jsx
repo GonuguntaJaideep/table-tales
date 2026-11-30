@@ -834,7 +834,8 @@ const FluidGlass = ({
         clip.muted = true;
         clip.loop = true;
         clip.playsInline = true;
-        clip.autoplay = true;
+        const hold = !!(s.control && s.control.holdVideo); // host page can keep the video paused (control.holdVideo)
+        clip.autoplay = !hold;
         clip.preload = 'auto';
         if (s.clipRef) s.clipRef.current = clip; // host page can unmute/mute the video's audio
         clip.src = s.src;
@@ -845,7 +846,7 @@ const FluidGlass = ({
           media.ready = true;
           wake();
         });
-        clip.play().catch(() => {});
+        if (!hold) clip.play().catch(() => {});
         media.clip = clip;
       } else {
         const image = new Image();
@@ -935,7 +936,7 @@ const FluidGlass = ({
       }
       gl.uniform4f(u.uMediaRect, rect[0], rect[1], rect[2], rect[3]);
       gl.uniform1f(u.uMediaOn, media.ready ? 1 : 0);
-      gl.uniform1f(u.uDim, s.mediaOpacity);
+      gl.uniform1f(u.uDim, s.mediaOpacity * (s.control ? (s.control.mediaFade ?? 1) : 1)); // control.mediaFade fades the video in
       gl.uniform1f(u.uTextOn, textState.ready ? 1 : 0);
       const bg = s.background;
       gl.uniform4f(u.uBackground, bg[0] * bg[3], bg[1] * bg[3], bg[2] * bg[3], bg[3]);
@@ -1360,7 +1361,9 @@ const FluidGlass = ({
     resizeObserver.observe(container);
     const playback = () => {
       if (!media.clip) return;
-      if (visible && pageVisible) media.clip.play().catch(() => {});
+      const hold = !!(settingsRef.current.control && settingsRef.current.control.holdVideo);
+      if (hold) media.clip.pause();
+      else if (visible && pageVisible) media.clip.play().catch(() => {});
       else media.clip.pause();
     };
     const intersection = new IntersectionObserver(entries => {
