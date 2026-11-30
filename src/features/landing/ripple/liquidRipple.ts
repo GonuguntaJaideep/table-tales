@@ -47,7 +47,7 @@ float height(vec2 p) {
     if (age < 0.0 || age > u_life) continue;
     float d    = distance(p, r.xy);
     float ring = d - age * u_ringSpeed;
-    float amp  = exp(-age * u_decay) * exp(-abs(ring) * 20.0) * u_amplitude;
+    float amp  = exp(-age * u_decay) * exp(-abs(ring) * 16.0) * u_amplitude;
     h += amp * sin(ring * u_wavelength - age * 4.0);
   }
   return h;
@@ -66,14 +66,19 @@ void main() {
 
   // Highlight where the surface faces the light; soft shade where it faces away.
   vec3  light = normalize(vec3(0.35, 0.5, 0.8));
-  float spec  = pow(max(dot(n, light), 0.0), 60.0);
-  float hi    = clamp(spec * u_specular * 0.6, 0.0, 0.7);
+  float spec  = pow(max(dot(n, light), 0.0), 18.0);
+  float hi    = clamp(spec * u_specular * 1.1, 0.0, 0.85);
+
+  // Soft sheen wherever the surface is tilted at all, so the whole ring catches light.
+  float slope = length(vec2(h - hx, h - hy)) / e;
+  float sheen = clamp(slope * 0.16, 0.0, 0.22);
 
   vec2  l2    = normalize(light.xy);
-  float lo    = clamp(max(-dot(n.xy, l2), 0.0) * u_shade, 0.0, 0.25);
+  float lo    = clamp(max(-dot(n.xy, l2), 0.0) * u_shade, 0.0, 0.28);
 
   // Premultiplied: white highlight + black shade, no hue.
-  gl_FragColor = vec4(vec3(hi), hi + lo);
+  float lit = clamp(hi + sheen, 0.0, 0.9);
+  gl_FragColor = vec4(vec3(lit), lit + lo);
 }
 `
 }
@@ -123,7 +128,7 @@ export function createClickRipples(
   if (!maybeGl) return null
   const gl: WebGLRenderingContext = maybeGl
 
-  const feel: RippleWave & { life: number; shade: number } = { life: 4, shade: 6, ...wave }
+  const feel: RippleWave & { life: number; shade: number } = { life: 4, shade: 8, ...wave }
   const ripples = new Float32Array(maxRipples * 3).fill(-1)
   let cursor = 0
 
