@@ -22,6 +22,8 @@ export interface LandingPageProps {
   showSoundButton?: boolean;
   /** Audio eases in from silence over this many seconds at the start of the video (every loop). */
   audioFadeInSeconds?: number;
+  /** How long the "sound on" intro screen stays up if the visitor does nothing. 0 skips it. */
+  introSeconds?: number;
 }
 
 export default function LandingPage({
@@ -29,8 +31,9 @@ export default function LandingPage({
   heading = 'Craving something good ?',
   ctaLabel = "Let's find out",
   onComplete,
-  showSoundButton = true,
-  audioFadeInSeconds = 4
+  showSoundButton = false,
+  audioFadeInSeconds = 4,
+  introSeconds = 5
 }: LandingPageProps) {
   const rootRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -84,6 +87,20 @@ export default function LandingPage({
     return () => { removeEventListener('pointerdown', first); removeEventListener('keydown', first); };
   }, []);
 
+  /* ---------- Intro screen ----------
+     Sits on top while the video loads. A click, tap or key press ends it early (and, being a user gesture,
+     also lets the sound start); otherwise it ends by itself after introSeconds. */
+  const [introEnding, setIntroEnding] = useState(introSeconds <= 0);
+  const [introGone, setIntroGone] = useState(introSeconds <= 0);
+  useEffect(() => {
+    if (introEnding) { const t = setTimeout(() => setIntroGone(true), 900); return () => clearTimeout(t); }
+    const end = () => setIntroEnding(true);
+    const t = setTimeout(end, introSeconds * 1000);
+    addEventListener('pointerdown', end, { once: true });
+    addEventListener('keydown', end, { once: true });
+    return () => { clearTimeout(t); removeEventListener('pointerdown', end); removeEventListener('keydown', end); };
+  }, [introEnding, introSeconds]);
+
   /* ---------- Entrance animation ---------- */
   const replay = useCallback(() => {
     for (const k of ['heading', 'cta'] as Target[]) players[k].play(ANIMATION[k]);
@@ -101,10 +118,11 @@ export default function LandingPage({
   }, []);
 
   useEffect(() => {
+    if (!introEnding) return; // the heading and button wait for the intro to finish
     let alive = true;
     document.fonts.ready.then(() => alive && replay());
     return () => { alive = false; players.heading.stop(); players.cta.stop(); };
-  }, [players, replay]);
+  }, [players, replay, introEnding]);
 
   // Keep the CTA exactly GAP below the heading (layout height ignores the entrance transform).
   useLayoutEffect(() => {
@@ -179,6 +197,14 @@ export default function LandingPage({
       <div className="fc-heading-blend">
         <h1 ref={headingRef} className="fc-heading" tabIndex={-1} data-screen-focus>{heading}</h1>
       </div>
+
+      {!introGone && (
+        <div className={`fc-intro${introEnding ? ' is-ending' : ''}`} aria-hidden={introEnding}>
+          <p className="fc-intro__title">Best with sound on</p>
+          <p className="fc-intro__hint">Turn your volume up, then tap anywhere</p>
+          <span className="fc-intro__line" style={{ animationDuration: `${introSeconds}s` }} />
+        </div>
+      )}
 
       {showSoundButton && (
         <button className="fc-sound-btn" onClick={() => setSound((s) => !s)} aria-pressed={sound} aria-label={sound ? 'Mute sound' : 'Turn sound on'}>
