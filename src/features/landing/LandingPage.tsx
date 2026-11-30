@@ -1,3 +1,4 @@
+import { RippleOverlay } from './ripple/RippleOverlay';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import FluidGlassJs from './FluidGlass';
 import { Player, compile, type Values } from './engine';
@@ -236,6 +237,7 @@ export default function LandingPage({
 
       {(phase === 'intro' || phase === 'fadeout') && (
         <div className={`fc-intro${phase === 'fadeout' ? ' is-ending' : ''}`} aria-hidden={phase === 'fadeout'}>
+          <RippleOverlay />
           <p className="fc-intro__title">Best with sound on</p>
           <p className="fc-intro__hint">Turn your volume up, then tap anywhere</p>
           <span className="fc-intro__line" style={{ animationDuration: `${introSeconds}s` }} />
