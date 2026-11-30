@@ -9,33 +9,34 @@ import './landing.css';
 const FluidGlass = FluidGlassJs as unknown as React.ComponentType<Record<string, unknown>>;
 
 const DEFAULT_VIDEO = new URL('./assets/video.mp4', import.meta.url).href;
+const DEFAULT_AUDIO = new URL('./assets/final_audio.mp3', import.meta.url).href;
 const CTA_W = 194, CTA_H = 57, GAP = 32;
-const INTRO_FADE_MS = 1600; // intro elements fade 1 -> 0
-const BLACK_MS = 1600;      // plain black before the video starts
-const VIDEO_FADE_IN_MS = 2000; // video opacity 0 -> 1
+const INTRO_FADE_MS = 2400; // intro elements fade 1 -> 0 (keep in step with the transition in landing.css)
+const BLACK_MS = 2400;      // plain black before the video starts
+const VIDEO_FADE_IN_MS = 2400; // video opacity 0 -> 1. The heading and button start when this ends.
 
 export interface LandingPageProps {
-  /** Background video (should contain an audio track if you want sound). Defaults to the bundled video. */
+  /** Background video (silent; its sound comes from audioSrc). Defaults to the bundled video. */
   videoSrc?: string;
+  /** Soundtrack. Starts when the black screen starts and plays once. Defaults to the bundled audio. */
+  audioSrc?: string;
   heading?: string;
   ctaLabel?: string;
   /** Called after the CTA's dissolve animation has fully finished. Navigate from here. */
   onComplete?: () => void;
   /** Small mute/unmute button, bottom-left. */
   showSoundButton?: boolean;
-  /** Audio eases in from silence over this many seconds at the start of the video (every loop). */
-  audioFadeInSeconds?: number;
   /** How long the "sound on" intro screen stays up if the visitor does nothing. 0 skips it. */
   introSeconds?: number;
 }
 
 export default function LandingPage({
   videoSrc = DEFAULT_VIDEO,
+  audioSrc = DEFAULT_AUDIO,
   heading = 'Craving something good ?',
   ctaLabel = "Let's find out",
   onComplete,
   showSoundButton = false,
-  audioFadeInSeconds = 4,
   introSeconds = 5
 }: LandingPageProps) {
   const rootRef = useRef<HTMLElement>(null);
@@ -58,43 +59,42 @@ export default function LandingPage({
     })
   }), []);
 
-  /* ---------- Audio: on by default ----------
-     Browsers refuse to *start* sound without a user gesture, so the video starts muted and sound switches on
-     at the visitor's first click / tap / keypress. (If they arrive with sound already allowed, nothing changes.) */
+  /* ---------- Audio ----------
+     The video is silent; the soundtrack is a separate file that starts when the black screen starts.
+     Browsers refuse to start sound without a user gesture, so if the visitor has not clicked / tapped / pressed
+     a key by then, the soundtrack starts at their first gesture, jumping in at the point it would have reached. */
   const clipRef = useRef<HTMLVideoElement | null>(null);
-  const [sound, setSound] = useState(false);
-  useEffect(() => { if (clipRef.current) clipRef.current.muted = !sound; }, [sound]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioClock = useRef<number | null>(null); // performance.now() when the soundtrack was due to start
+  const [sound, setSound] = useState(true);
   useEffect(() => {
-    if (!sound) return;
-    let raf = 0;
-    const tick = () => {
-      const clip = clipRef.current;
-      if (clip) {
-        const p = audioFadeInSeconds > 0 ? Math.min(1, Math.max(0, clip.currentTime / audioFadeInSeconds)) : 1;
-        clip.volume = p * p * (3 - 2 * p); // smoothstep ease-in
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); if (clipRef.current) clipRef.current.volume = 1; };
-  }, [sound, audioFadeInSeconds]);
+    const audio = new Audio(audioSrc);
+    audio.preload = 'auto';
+    audioRef.current = audio;
+    return () => { audio.pause(); audioRef.current = null; };
+  }, [audioSrc]);
+  useEffect(() => { if (audioRef.current) audioRef.current.muted = !sound; }, [sound]);
+  const startAudio = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || audioClock.current === null || !audio.paused) return;
+    audio.currentTime = (performance.now() - audioClock.current) / 1000;
+    audio.play().catch(() => {}); // refused without a gesture: the first-gesture listener below retries
+  }, []);
   useEffect(() => {
     const first = (e: Event) => {
       if ((e.target as Element)?.closest?.('.fc-sound-btn')) return;
-      setSound(true);
-      const clip = clipRef.current;
-      if (clip) { clip.muted = false; if (!lens.current.holdVideo) clip.play().catch(() => {}); }
+      startAudio();
     };
-    addEventListener('pointerdown', first, { once: true });
-    addEventListener('keydown', first, { once: true });
+    addEventListener('pointerdown', first);
+    addEventListener('keydown', first);
     return () => { removeEventListener('pointerdown', first); removeEventListener('keydown', first); };
-  }, []);
+  }, [startAudio]);
 
   /* ---------- Intro sequence ----------
      intro   : "sound on" screen. A click / tap / key press ends it early (and, being a gesture, lets sound start).
      fadeout : everything on the intro fades 1 -> 0.
      black   : plain black screen.
-     play    : the video starts and fades in; the heading and button animate in. */
+     play    : the video starts and fades in; when that finishes, the heading and button animate in. */
   const [phase, setPhase] = useState<'intro' | 'fadeout' | 'black' | 'play'>(introSeconds > 0 ? 'intro' : 'play');
   useEffect(() => {
     if (phase === 'intro') {
@@ -103,6 +103,9 @@ export default function LandingPage({
       addEventListener('pointerdown', end, { once: true });
       addEventListener('keydown', end, { once: true });
       return () => { clearTimeout(t); removeEventListener('pointerdown', end); removeEventListener('keydown', end); };
+    }
+    if (phase === 'black' || phase === 'play') {
+      if (audioClock.current === null) { audioClock.current = performance.now(); startAudio(); } // soundtrack starts with the black screen
     }
     if (phase === 'fadeout') { const t = setTimeout(() => setPhase('black'), INTRO_FADE_MS); return () => clearTimeout(t); }
     if (phase === 'black') { const t = setTimeout(() => setPhase('play'), BLACK_MS); return () => clearTimeout(t); }
@@ -120,7 +123,7 @@ export default function LandingPage({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, introSeconds]);
+  }, [phase, introSeconds, startAudio]);
 
   /* ---------- Entrance animation ---------- */
   const replay = useCallback(() => {
@@ -139,10 +142,11 @@ export default function LandingPage({
   }, []);
 
   useEffect(() => {
-    if (phase !== 'play') return; // the heading and button wait until the video starts
+    if (phase !== 'play') return; // the heading and button wait until the video has finished fading in
     let alive = true;
-    document.fonts.ready.then(() => alive && replay());
-    return () => { alive = false; players.heading.stop(); players.cta.stop(); };
+    let timer = 0;
+    document.fonts.ready.then(() => { if (alive) timer = window.setTimeout(replay, VIDEO_FADE_IN_MS); });
+    return () => { alive = false; clearTimeout(timer); players.heading.stop(); players.cta.stop(); };
   }, [players, replay, phase]);
 
   // Keep the CTA exactly GAP below the heading (layout height ignores the entrance transform).
