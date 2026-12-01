@@ -21,18 +21,20 @@ export type GlassTint = 'coral' | 'orange' | 'ink' | 'clear'
 type Look = { color: [number, number, number]; tint: number; solid: number }
 
 const LOOKS: Record<GlassTint, Look> = {
-  coral: { color: [0.9, 0.325, 0.239], tint: 0.45, solid: 0.55 },
-  orange: { color: [0.949, 0.549, 0.157], tint: 0.45, solid: 0.55 },
-  ink: { color: [0.17, 0.13, 0.1], tint: 0.5, solid: 0.55 },
+  coral: { color: [0.88, 0.17, 0.08], tint: 0.32, solid: 1 },
+  orange: { color: [0.949, 0.549, 0.157], tint: 0.2, solid: 1 },
+  ink: { color: [0.17, 0.13, 0.1], tint: 0.2, solid: 1 },
   clear: { color: [1, 1, 1], tint: 0, solid: 0 },
 }
 
-// The landing page's own defaults: refraction 1 (index 1.5), dispersion 0.35, reflection 1, shadow 0.5.
-const IOR = 1.5
-const DISPERSION = 0.35
+// The FluidGlass demo's settings: refraction 1.4 (index 1 + 0.5 x 1.4), dispersion 1, frost 0, reflection 1,
+// shadow 0.5, elevation 0.4, tint 0.2.
+const IOR = 1.7
+const DISPERSION = 1
 const REFLECTION = 1
-const SHADOW = 0.1
-const ELEVATION = 0
+// Shadow and elevation are lower than the demo (0.5 and 0.4): on a white page a long hard shadow reads as a ghost copy.
+const SHADOW = 0.25
+const ELEVATION = 0.1
 const SHADOW_SIZE = 160
 
 const VERTEX = `#version 300 es
@@ -494,9 +496,11 @@ function draw(e: Entry) {
   }
 
   // Geometry, as in FluidGlass: the pill's height sets the unit; the camera hovers high above the page.
-  const unit = e.h / 2 / 0.294
-  const half = e.w / 2 / unit
   const focal = Math.max(viewW, viewH) * 1.6
+  // Perspective makes a raised object look bigger than its footprint; shrink it so it fills its element exactly.
+  const rough = e.h / 2 / 0.294
+  const unit = (rough * (focal - rough * (0.35 + ELEVATION))) / focal
+  const half = e.w / 2 / rough
   const height = unit * (0.35 + ELEVATION)
   const cx = viewW / 2
   const cy = viewH / 2
@@ -604,7 +608,7 @@ export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled
     e.w = host.offsetWidth
     e.h = host.offsetHeight
     // Room for the soft shadow and caustic, which reach about half the piece's height beyond it.
-    e.pad = Math.min(Math.max(Math.round(e.h * 0.8), 12), 40)
+    e.pad = Math.min(Math.max(Math.round(e.h * 1.0), 14), 60)
     canvas.style.width = `${e.w + e.pad * 2}px`
     canvas.style.height = `${e.h + e.pad * 2}px`
     canvas.style.left = `${-e.pad}px`
