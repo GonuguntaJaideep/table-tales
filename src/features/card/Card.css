@@ -29,7 +29,6 @@ body:has(.card-screen) { background: #f5f2ec; }
 }
 .card-screen__note input::placeholder { color: var(--color-ink-soft); opacity: 0.75; }
 .card-screen__note input:focus { outline: none; }
-.card-screen__note:focus-within .card-screen__note-icon { color: var(--color-ink); }
 .card-screen__note small { opacity: 0; font-variant-numeric: tabular-nums; font-size: 0.78rem; transition: opacity var(--duration); }
 .card-screen__note small.is-visible { opacity: 1; }
 .card-screen__actions { display: flex; gap: var(--space-2); flex: none; }

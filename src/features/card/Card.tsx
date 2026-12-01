@@ -95,7 +95,6 @@ export function Card({ onBack }: { onBack: () => void }) {
         </p>
         <div className="card-screen__dock">
           <label className="card-screen__note">
-            <span className="card-screen__note-icon" aria-hidden>✎</span>
             <input
               type="text"
               value={note}

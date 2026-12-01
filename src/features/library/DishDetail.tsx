@@ -10,7 +10,10 @@ import './DishDetail.css'
 
 type Props = { food: Food | null; onClose: () => void; onAdd: (foodId: string) => void }
 
-/** More about one dish: what it is, what it typically contains, and what goes with it. A native dialog, so Esc and focus work for free. */
+/**
+ * More about one dish. Laid out like the food apps' item sheets: the picture on the left (on top, on a phone),
+ * everything written on the right, left-aligned, in rows. A native dialog, so Esc and focus work for free.
+ */
 export function DishDetail({ food, onClose, onAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -54,50 +57,65 @@ export function DishDetail({ food, onClose, onAdd }: Props) {
       {food && (
         <div className="detail__body">
           <button type="button" className="detail__close" aria-label="Close" onClick={onClose}>×</button>
-          <div className="detail__art" aria-hidden><FoodArt food={food} /></div>
-          <div className="detail__photo">
-            <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleFile(e.target.files?.[0])} />
-            <button type="button" disabled={working} onClick={() => fileInput.current?.click()}>
-              {working ? 'Cutting it out…' : own ? 'Change my photo' : 'Use my own photo'}
-            </button>
-            {own && !working && <button type="button" onClick={() => void removeOwnPhoto(food.id)}>Remove</button>}
+
+          <div className="detail__media">
+            <div className="detail__art" aria-hidden><FoodArt food={food} /></div>
+            <div className="detail__own">
+              <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleFile(e.target.files?.[0])} />
+              <div className="detail__own-row">
+                <button type="button" disabled={working} onClick={() => fileInput.current?.click()}>
+                  {working ? 'Cutting it out…' : own ? 'Change my photo' : 'Use my own photo'}
+                </button>
+                {own && !working && <button type="button" onClick={() => void removeOwnPhoto(food.id)}>Remove</button>}
+              </div>
+              <label className="detail__check">
+                <input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} />
+                Remove the background
+              </label>
+              {photoError && <p className="detail__error" role="alert">{photoError}</p>}
+              <p className="detail__privacy">Kept on this device only. Never uploaded.</p>
+            </div>
           </div>
-          <label className="detail__check">
-            <input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} />
-            Remove the background
-          </label>
-          {photoError && <p className="detail__error" role="alert">{photoError}</p>}
-          <p className="detail__privacy">{own ? 'Saved on this device only. It is never uploaded.' : 'Stays on this device. It is never uploaded.'}</p>
-          <h2 id="detail-title" className="detail__title">{food.name}</h2>
-          <p className="detail__sub">{food.subtitle}</p>
 
-          <p className="detail__diet"><DietMark diet={food.diet} />{DIET_LABEL[food.diet]}{food.alcohol && ' · Contains alcohol'}</p>
+          <div className="detail__info">
+            <p className="detail__diet"><DietMark diet={food.diet} />{DIET_LABEL[food.diet]}{food.alcohol && ' · Contains alcohol'}</p>
+            <h2 id="detail-title" className="detail__title">{food.name}</h2>
+            <p className="detail__sub">{food.subtitle}</p>
 
-          <p className="detail__label">Typically contains</p>
-          {food.allergens.length > 0 ? (
-            <ul className="detail__tags">
-              {food.allergens.map((a) => <li key={a}>{ALLERGEN_LABEL[a]}</li>)}
-            </ul>
-          ) : (
-            <p className="detail__none">None of the common allergens.</p>
-          )}
-          <p className="detail__note">Check with the cook; recipes vary.</p>
+            <section className="detail__section">
+              <h3>Typically contains</h3>
+              {food.allergens.length > 0 ? (
+                <ul className="detail__tags">
+                  {food.allergens.map((a) => <li key={a}>{ALLERGEN_LABEL[a]}</li>)}
+                </ul>
+              ) : (
+                <p className="detail__none">None of the common allergens.</p>
+              )}
+              <p className="detail__note">Check with the cook; recipes vary.</p>
+            </section>
 
-          {food.bestWith && food.bestWith.length > 0 && (
-            <>
-              <p className="detail__label">Goes well with</p>
-              <ul className="detail__pairs">
-                {food.bestWith.map((pair) => (
-                  <li key={pair.id}>
-                    <span className="detail__pair-name">{FOODS_BY_ID[pair.id].name}</span>
-                    <span className="detail__pair-why">{pair.why}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+            {food.bestWith && food.bestWith.length > 0 && (
+              <section className="detail__section">
+                <h3>Goes well with</h3>
+                <ul className="detail__pairs">
+                  {food.bestWith.map((pair) => {
+                    const other = FOODS_BY_ID[pair.id]
+                    return (
+                      <li key={pair.id}>
+                        <span className="detail__pair-art" aria-hidden><FoodArt food={other} /></span>
+                        <span className="detail__pair-name">{other.name}</span>
+                        <span className="detail__pair-why">{pair.why}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
 
-          <Button onClick={() => { onAdd(food.id); onClose() }}>Add to my card</Button>
+            <div className="detail__action">
+              <Button onClick={() => { onAdd(food.id); onClose() }}>Add to my card</Button>
+            </div>
+          </div>
         </div>
       )}
     </dialog>
