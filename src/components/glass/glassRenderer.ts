@@ -34,7 +34,7 @@ const DISPERSION = 1
 const REFLECTION = 1
 // Shadow and elevation are lower than the demo (0.5 and 0.4): on a white page a long hard shadow reads as a ghost copy.
 const SHADOW = 0.25
-const ELEVATION = 0.1
+const ELEVATION = 0.05
 const SHADOW_SIZE = 160
 
 const VERTEX = `#version 300 es
@@ -506,7 +506,9 @@ function draw(e: Entry) {
   const cx = viewW / 2
   const cy = viewH / 2
   const bound = Math.hypot(e.w / 2, unit * 0.33) * 1.08 + 2
-  const light = [-0.42, 0.55, 1]
+  // The demo's light is low and to the side (-0.42, 0.55, 1), which throws the shadow far down and right. For buttons on
+  // a white page the light is almost overhead, so the shadow sits just under the glass.
+  const light = [-0.06, 0.16, 1]
   const lightLength = Math.hypot(light[0], light[1], light[2])
   const footprint = bound * 1.6 * (SHADOW_SIZE / (SHADOW_SIZE - 6)) + 1
   const footX = cx - (light[0] / light[2]) * height

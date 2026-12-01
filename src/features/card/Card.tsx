@@ -75,47 +75,45 @@ export function Card({ onBack }: { onBack: () => void }) {
 
   const saving = status === 'saving'
 
+  const step = (n: number) => ({ '--step': n }) as CSSProperties
+
   return (
     <main className="card-screen">
-      <div className="card-screen__stage rise" style={{ "--step": 1 } as CSSProperties}>
+      <header className="card-screen__bar rise" style={step(0)}>
+        <Button variant="ghost" className="card-screen__back" onClick={onBack}>← Back</Button>
+        <span className="card-screen__bar-title">Your craving card</span>
+      </header>
+
+      <div className="card-screen__stage rise" style={step(1)}>
         <CardPreview ref={cardRef} order={order} note={note} exporting={exporting} />
       </div>
 
-      <aside className="card-screen__panel">
-        <h2 className="rise" style={{ "--step": 2 } as CSSProperties}>Make it yours</h2>
-        <p className="card-screen__lede rise" style={{ "--step": 3 } as CSSProperties}>Add a line in your own words, then save it or send it to someone.</p>
-        <label className="card-screen__field rise" style={{ "--step": 4 } as CSSProperties}>
-          <span>Add a note (optional)</span>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            maxLength={NOTE_MAX_LENGTH}
-            rows={3}
-            placeholder="Rainy day comfort, come over?"
-          />
-          <small aria-live="polite">{note.length}/{NOTE_MAX_LENGTH}</small>
-        </label>
-
-        <div className="card-screen__actions rise" style={{ "--step": 5 } as CSSProperties}>
-          <Button onClick={handleDownload} disabled={saving}>
-            {saving ? 'Saving…' : 'Download PNG'}
-          </Button>
-          {SHARE_SUPPORTED && (
-            <Button variant="ghost" onClick={handleShare} disabled={saving}>
-              Share
-            </Button>
-          )}
-        </div>
-
+      <div className="card-screen__dock-wrap rise" style={step(2)}>
         <p className="card-screen__status" role="status">
           {status === 'done' && 'Saved ✓'}
-          {status === 'error' && (
-            <span className="card-screen__error">Couldn't save your card. Please try again.</span>
-          )}
+          {status === 'error' && <span className="card-screen__error">Couldn't save your card. Please try again.</span>}
         </p>
-
-        <button type="button" className="card-screen__back rise" style={{ "--step": 6 } as CSSProperties} onClick={onBack}>← Back to choosing</button>
-      </aside>
+        <div className="card-screen__dock">
+          <label className="card-screen__note">
+            <span className="card-screen__note-icon" aria-hidden>✎</span>
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={NOTE_MAX_LENGTH}
+              placeholder="Add a note, e.g. rainy day comfort"
+              aria-label="Add a note (optional)"
+            />
+            <small aria-live="polite" className={note.length > 0 ? 'is-visible' : undefined}>{note.length}/{NOTE_MAX_LENGTH}</small>
+          </label>
+          <div className="card-screen__actions">
+            {SHARE_SUPPORTED && (
+              <Button variant="ghost" onClick={handleShare} disabled={saving}>Share</Button>
+            )}
+            <Button onClick={handleDownload} disabled={saving}>{saving ? 'Saving…' : 'Download PNG'}</Button>
+          </div>
+        </div>
+      </div>
     </main>
   )
 }

@@ -1,41 +1,51 @@
-/* The card screen: a white page, the card on the left, a quiet panel on the right. */
-body:has(.card-screen) { background: #fff; }
+/* The card screen is a small studio: a soft stage, your card in the middle, and a dock of actions underneath.
+   (Pattern from Dropbox, Lemon Squeezy and OpenAI previews: one centred preview, controls in a bar, nothing else.) */
+body:has(.card-screen) { background: #f5f2ec; }
 .card-screen {
-  min-height: 100%;
-  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(32px, 6vw, 88px);
-  align-items: center; max-width: 1080px; margin: 0 auto; padding: var(--space-5) var(--space-4);
+  min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); justify-items: center; overflow: clip;
+  padding: 0 var(--space-4);
 }
-.card-screen__stage { display: grid; justify-items: center; }
-.card-screen__panel { display: grid; gap: var(--space-3); align-content: center; }
-.card-screen__panel h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
-.card-screen__lede { margin: 0 0 var(--space-2); color: var(--color-ink-soft); }
-.card-screen__field { display: grid; gap: var(--space-2); }
-.card-screen__field > span { font-size: 0.85rem; font-weight: 600; }
-.card-screen__field textarea {
-  width: 100%; resize: none; padding: 14px 18px; font: inherit; color: var(--color-ink);
-  background: #fff; border: 1.5px solid var(--color-line); border-radius: 22px;
-  transition: border-color var(--duration), box-shadow var(--duration);
-}
-.card-screen__field textarea::placeholder { color: var(--color-ink-soft); opacity: 0.8; }
-.card-screen__field textarea:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgb(43 33 26 / 0.08); }
-.card-screen__field small { justify-self: end; color: var(--color-ink-soft); font-variant-numeric: tabular-nums; }
 
-.card-screen__actions { display: grid; gap: var(--space-3); padding-top: var(--space-1); }
-.card-screen__actions .btn { width: 100%; height: 54px; }
-.card-screen__status { margin: 0; min-height: 1.3em; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--color-basil); }
+.card-screen__bar { width: 100%; max-width: 1080px; height: 76px; display: flex; align-items: center; justify-content: space-between; }
+.card-screen__bar .btn { height: 40px; padding: 0 20px; font-size: 0.9rem; }
+.card-screen__bar-title { font-family: var(--font-display); font-size: 1.15rem; color: var(--color-ink-soft); }
+
+/* The card is as big as the screen allows, always 4:5, never taller than the space between the bar and the dock. */
+.card-screen__stage { display: grid; place-items: center; width: 100%; padding: var(--space-2) 0 var(--space-4); }
+.card-screen__stage .card-wrap { width: min(100%, 560px, max(260px, calc((100dvh - 270px) * 0.8))); }
+
+.card-screen__dock-wrap { position: sticky; bottom: 0; width: 100%; display: grid; justify-items: center; padding-bottom: var(--space-4); }
+.card-screen__status { margin: 0 0 var(--space-2); min-height: 1.3em; font-size: 0.85rem; font-weight: 600; color: var(--color-basil); }
 .card-screen__error { color: var(--color-tomato-deep); }
-.card-screen__back {
-  justify-self: center; padding: 8px 14px; border: 0; background: none; border-radius: var(--radius-sm);
-  color: var(--color-ink-soft); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 4px;
-}
-.card-screen__back:hover { color: var(--color-ink); }
 
-.card-screen--empty { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: center; gap: var(--space-3); }
+.card-screen__dock {
+  width: min(100%, 760px); display: flex; align-items: center; gap: var(--space-3);
+  padding: 10px 10px 10px 22px; border-radius: 999px; background: #fff;
+  box-shadow: 0 0 0 1px rgb(43 33 26 / 0.07), 0 18px 44px rgb(43 33 26 / 0.12);
+}
+.card-screen__note { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--color-ink-soft); }
+.card-screen__note input {
+  flex: 1; min-width: 0; height: 44px; border: 0; background: none; font: inherit; color: var(--color-ink);
+}
+.card-screen__note input::placeholder { color: var(--color-ink-soft); opacity: 0.75; }
+.card-screen__note input:focus { outline: none; }
+.card-screen__note:focus-within .card-screen__note-icon { color: var(--color-ink); }
+.card-screen__note small { opacity: 0; font-variant-numeric: tabular-nums; font-size: 0.78rem; transition: opacity var(--duration); }
+.card-screen__note small.is-visible { opacity: 1; }
+.card-screen__actions { display: flex; gap: var(--space-2); flex: none; }
+.card-screen__actions .btn { height: 52px; padding: 0 28px; }
+
+.card-screen--empty { grid-template-rows: none; align-content: center; text-align: center; gap: var(--space-3); }
 .card-screen--empty h1 { font-weight: 500; }
 .card-screen--empty p { color: var(--color-ink-soft); }
 
-@media (max-width: 860px) {
-  .card-screen { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-5); }
-  /* Same width as the card above it. */
-  .card-screen__panel { width: min(100%, 520px); justify-self: center; }
+@media (max-width: 720px) {
+  .card-screen { padding: 0 var(--space-3); }
+  .card-screen__bar { height: 64px; }
+  .card-screen__stage .card-wrap { width: min(100%, max(260px, calc((100dvh - 330px) * 0.8))); }
+  .card-screen__dock { flex-direction: column; align-items: stretch; border-radius: 28px; padding: 12px; gap: var(--space-2); }
+  .card-screen__note { padding: 0 8px; }
+  .card-screen__actions .btn { flex: 1; }
 }
+
+
