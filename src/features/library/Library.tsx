@@ -131,7 +131,7 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
               className={cx('chip', 'glass-host', category === name && 'chip--active')}
               onClick={() => setCategory(name)}
             >
-              <GlassBackdrop tint="ink" filled={category === name} solid={0.9} />
+              <GlassBackdrop tint="ink" filled={category === name} />
               {name}
             </button>
           ))}

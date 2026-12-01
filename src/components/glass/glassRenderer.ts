@@ -1,104 +1,369 @@
 /**
- * Glass shader, shared by every small glass surface in the app (buttons, chips, count badges, meter dots).
+ * Glass for small UI pieces (buttons, chips, count badges, meter dots).
  *
- * Why this design: a browser allows only ~16 WebGL contexts, and the app can show dozens of glass pieces.
- * So ONE hidden WebGL canvas draws each piece in turn, and the result is copied into a small normal
- * <canvas> that sits behind the piece's own label. Because every piece is a real element in the page,
- * scrolling, clipping, the drawer and the sticky header all keep working with no extra code.
+ * The optics are the same as the landing page's FluidGlass (src/features/landing/FluidGlass.jsx), ported shader
+ * for shader: a signed-distance "pill" ray-marched in 3D, light refracted INTO the glass (Snell's law, index of
+ * refraction `IOR`), followed through up to three internal bounces (so total internal reflection happens),
+ * refracted OUT again onto the page behind, with a slightly different index per colour channel (dispersion).
+ * Surface reflection uses the Schlick Fresnel term and a studio "softbox" environment. Tint is Beer-Lambert
+ * absorption: colour^(distance travelled inside). The piece also casts a soft shadow with a caustic glow, which
+ * is ray-marched into a small shadow map in a first pass. The one difference: the pill's length is a uniform here,
+ * so one shape can be a circle (a badge), a chip, or a wide button, always with the same proportions of height
+ * to thickness.
+ *
+ * Why one shared canvas: a browser allows only ~16 WebGL contexts and the app shows dozens of pieces. So ONE
+ * hidden WebGL canvas draws each piece in turn and the result is copied into a small normal <canvas> that sits
+ * behind the piece's own label. Pieces stay real page elements, so scrolling, clipping and stacking just work.
  */
 export type GlassTint = 'coral' | 'orange' | 'ink' | 'clear'
 
-type Look = { color: [number, number, number]; opacity: number; shadow: number }
+/** `color` is the glass's tint colour; `tint` how strongly it absorbs (FluidGlass multiplies this by 1.6). */
+type Look = { color: [number, number, number]; tint: number; solid: number }
 
-// `opacity` is how solid the glass is when it is filled; empty glass is always see-through.
 const LOOKS: Record<GlassTint, Look> = {
-  coral: { color: [0.92, 0.26, 0.17], opacity: 0.95, shadow: 1 },
-  orange: { color: [0.949, 0.549, 0.157], opacity: 0.92, shadow: 0.9 },
-  ink: { color: [0.17, 0.13, 0.1], opacity: 0.93, shadow: 0.9 },
-  clear: { color: [0.9, 0.85, 0.78], opacity: 0.5, shadow: 0.5 },
+  coral: { color: [0.9, 0.325, 0.239], tint: 0.45, solid: 0.55 },
+  orange: { color: [0.949, 0.549, 0.157], tint: 0.45, solid: 0.55 },
+  ink: { color: [0.17, 0.13, 0.1], tint: 0.5, solid: 0.55 },
+  clear: { color: [1, 1, 1], tint: 0, solid: 0 },
 }
-const EMPTY_OPACITY = 0.55
-export const GLASS_PAD = 10 // css px of room around each piece for its soft shadow
+
+// The landing page's own defaults: refraction 1 (index 1.5), dispersion 0.35, reflection 1, shadow 0.5.
+const IOR = 1.5
+const DISPERSION = 0.35
+const REFLECTION = 1
+const SHADOW = 0.1
+const ELEVATION = 0
+const SHADOW_SIZE = 160
 
 const VERTEX = `#version 300 es
+const vec2 corners[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
 void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  gl_Position = vec4(corners[gl_VertexID], 0.0, 1.0);
 }`
 
-const FRAGMENT = `#version 300 es
+// Taken from FluidGlass.jsx: the page behind is transparent here (the real page shows through), so the media and
+// text textures are gone and `uPadCss` fades the shadow out before the edge of the small canvas.
+const SUPERSAMPLE = `
+  float rim = tr.mode > 1.5 ? 1.0 - smoothstep(0.3, 0.55, clamp(-dot(rd, tr.n), 0.0, 1.0)) : tr.mode;
+  if (rim > 0.0) {
+    vec2 offsets[3] = vec2[3](vec2(0.33, 0.33), vec2(-0.33, 0.25), vec2(0.25, -0.33));
+    float scatter = (length(tx) + length(ty)) / max(uBound, 1.0);
+    for (int k = 0; k < 3; k++) {
+      vec2 sub = w + offsets[k] * pixel;
+      vec3 subDir = normalize(vec3(sub, 0.0) - camera);
+      Trace st = traceSurface(ro, subDir, eps, pixel);
+      if (st.mode > 1.5 && (uTint.a > 0.0 || bandOf(clamp(-dot(subDir, st.n), 0.0, 1.0), scatter) < 1.0)) {
+        traceInterior(st, subDir, eps);
+      }
+      color += shadeTrace(st, subDir, background, tone, sub, tx, ty, rx, ry);
+    }
+    color *= 0.25;
+  }`
+
+const fragmentFor = (supersample: boolean) => `#version 300 es
 precision highp float;
-uniform vec2 uPx; uniform vec2 uBox; uniform float uPad; uniform float uDpr;
-uniform vec3 uTint; uniform vec3 uBase; uniform float uFill; uniform float uOpacity; uniform float uShadow;
-uniform vec2 uMouse; uniform float uHover; uniform float uTime; uniform float uSolid;
-out vec4 outColor;
+uniform vec2 uView;
+uniform float uRatio;
+uniform float uFocal;
+uniform vec3 uCenter;
+uniform mat3 uInverse;
+uniform float uScale;
+uniform float uBound;
+uniform float uHalf;
+uniform float uPadCss;
+uniform float uRef;
+uniform float uSee;
+uniform float uIor;
+uniform float uDispersion;
+uniform float uReflection;
+uniform vec4 uTint;
+uniform float uShadow;
+uniform vec3 uLight;
+uniform float uPass;
+uniform sampler2D uShadowMap;
+uniform vec4 uShadowBox;
+uniform vec2 uShadowSize;
+out vec4 fragColor;
 
-float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-float sd(vec2 p) { vec2 h = uBox * 0.5; return sdBox(p, h, min(h.x, h.y)); }
+// The pill from FluidGlass: outline radius 0.294, rounded slab 0.16 + 0.16 thick. Its length (uHalf) is a uniform.
+float field(vec3 p) {
+  float outline = length(vec2(max(abs(p.x) - (uHalf - 0.294), 0.0), p.y)) - 0.294;
+  vec2 q = vec2(outline + 0.16, abs(p.z) - 0.16);
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.16;
+}
 
-// The soft colour field the glass bends: two drifting blobs plus a blob that follows the pointer.
-vec3 backdrop(vec2 uv) {
-  float t = uTime * 0.5;
-  vec2 a = uv - vec2(0.28 + 0.08 * sin(t), 0.42);
-  vec2 b = uv - vec2(0.72 + 0.08 * cos(t * 1.3), 0.58);
-  vec2 m = uv - uMouse;
-  float bl = 0.55 * exp(-7.0 * dot(a, a)) + 0.45 * exp(-7.0 * dot(b, b)) + 0.5 * uHover * exp(-9.0 * dot(m, m));
-  vec3 c = mix(uBase, uTint, uFill * (0.74 + 0.42 * bl));
-  return c + (bl - 0.35) * 0.1 * uFill;
+float map(vec3 w) {
+  return field(uInverse * (w - uCenter)) * uScale;
+}
+
+vec3 normalAt(vec3 w) {
+  float e = 0.35;
+  vec2 k = vec2(1.0, -1.0);
+  return normalize(
+    k.xyy * map(w + k.xyy * e) +
+    k.yyx * map(w + k.yyx * e) +
+    k.yxy * map(w + k.yxy * e) +
+    k.xxx * map(w + k.xxx * e)
+  );
+}
+
+// What the glass sees behind itself: the page, which is white. FluidGlass refracts a video here; the page is not
+// available to a shader, so a white backdrop of strength uSee stands in (low = see-through, 1 = solid).
+vec4 content(vec2 w, vec2 gx, vec2 gy) {
+  return vec4(vec3(uSee), uSee);
+}
+
+vec3 studio(vec3 d) {
+  vec2 a = vec2(atan(d.x, d.z), d.y);
+  float key = smoothstep(0.42, 0.22, abs(a.x + 0.62)) * smoothstep(0.3, 0.12, abs(a.y - 0.5));
+  float strip = smoothstep(0.12, 0.05, abs(a.x - 0.95)) * smoothstep(0.8, 0.35, abs(a.y - 0.05));
+  float dome = smoothstep(0.0, 1.0, d.z) * 0.04;
+  return vec3(18.0) * key + vec3(8.0) * strip + vec3(dome);
+}
+
+vec4 light(vec3 d, float weight) {
+  vec3 c = studio(d) * weight;
+  float a = clamp(max(c.r, max(c.g, c.b)), 0.0, 1.0);
+  return vec4(min(c, vec3(a)), a);
+}
+
+vec2 landing(vec3 o, vec3 d, vec2 fallback) {
+  if (d.z > -0.0005) return fallback;
+  return o.xy + d.xy * (-o.z / d.z);
+}
+
+float shadowAt(vec2 w, out float caustic) {
+  caustic = 0.0;
+  if (uShadow <= 0.0) return 0.0;
+  vec3 p = vec3(w, 0.0);
+  vec2 footprint = uCenter.xy - uLight.xy / uLight.z * uCenter.z; // FluidGlass has "+" here, which puts the shadow box on the wrong side of the glass
+  if (length(w - footprint) > uBound * 1.6) return 0.0;
+  float t = 2.0;
+  float occlusion = 1.0;
+  float deepest = 1e5;
+  for (int i = 0; i < 28; i++) {
+    float h = map(p + uLight * t);
+    deepest = min(deepest, h);
+    if (h > 0.0) occlusion = min(occlusion, 6.0 * h / t);
+    if (t > uCenter.z * 2.6 + uBound * 2.0) break;
+    t += clamp(abs(h) * 0.8, 2.0, uBound * 0.25);
+  }
+  if (deepest > 0.0) return (1.0 - clamp(occlusion, 0.0, 1.0)) * 0.36;
+  float depth = -deepest / max(uRef, 1.0);
+  caustic = smoothstep(0.12, 0.5, depth) * (uIor - 1.0) * 2.0;
+  return exp(-depth * 14.0) * 0.42;
+}
+
+vec2 shadowSample(vec2 w) {
+  if (uShadow <= 0.0) return vec2(0.0);
+  vec2 uv = (w - uShadowBox.xy) / uShadowBox.zw;
+  if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec2(0.0);
+  vec2 s = textureLod(uShadowMap, uv, 0.0).rg;
+  return vec2(s.x * 0.42, s.y * 2.0);
+}
+
+vec2 lighting(vec2 w, float under) {
+  vec2 s = shadowSample(w);
+  float dark = s.x * uShadow;
+  float glow = clamp(s.y * uShadow, 0.0, 1.0) * mix(0.12, 0.3, under);
+  return vec2(dark * mix(0.45, 1.0, under), glow);
+}
+
+vec4 shade(vec4 color, vec2 factors) {
+  vec3 rgb = color.rgb * (1.0 - factors.x);
+  float alpha = color.a + factors.x - color.a * factors.x;
+  rgb = vec3(factors.y) + rgb * (1.0 - factors.y);
+  alpha = factors.y + alpha * (1.0 - factors.y);
+  return vec4(rgb, alpha);
+}
+
+struct Trace {
+  float mode;
+  float cover;
+  vec3 p;
+  vec3 n;
+  vec3 q;
+  vec3 inside;
+  vec3 exitNormal;
+  vec3 exitDir;
+  float escaped;
+  float travel;
+  float bounces;
+};
+
+Trace traceSurface(vec3 ro, vec3 rd, float eps, float pixel) {
+  Trace tr;
+  tr.mode = 0.0;
+  tr.cover = 0.0;
+  tr.p = vec3(0.0);
+  tr.n = vec3(0.0, 0.0, 1.0);
+  tr.q = vec3(0.0);
+  tr.inside = vec3(0.0, 0.0, -1.0);
+  tr.exitNormal = vec3(0.0, 0.0, 1.0);
+  tr.exitDir = vec3(0.0, 0.0, -1.0);
+  tr.escaped = 0.0;
+  tr.travel = 0.0;
+  tr.bounces = 0.0;
+  vec3 oc = ro - uCenter;
+  float b = dot(oc, rd);
+  float c = dot(oc, oc) - uBound * uBound;
+  float disc = b * b - c;
+  if (disc <= 0.0) return tr;
+  float sq = sqrt(disc);
+  float t = max(-b - sq, 0.0);
+  float tEnd = -b + sq;
+  float closest = 1e5;
+  float closestT = t;
+  bool hit = false;
+  for (int i = 0; i < 96; i++) {
+    float d = map(ro + rd * t);
+    if (d < closest) {
+      closest = d;
+      closestT = t;
+    }
+    if (d < eps) {
+      hit = true;
+      break;
+    }
+    t += d * 0.9;
+    if (t > tEnd) break;
+  }
+  if (!hit && closest < pixel * 0.35) {
+    hit = true;
+    t = closestT;
+  }
+  if (!hit) {
+    tr.cover = clamp(1.0 - closest / (pixel * 1.2), 0.0, 1.0);
+    if (tr.cover > 0.0) {
+      tr.mode = 1.0;
+      tr.p = ro + rd * closestT;
+      tr.n = normalAt(tr.p);
+    }
+    return tr;
+  }
+  tr.mode = 2.0;
+  tr.p = ro + rd * t;
+  tr.n = normalAt(tr.p);
+  return tr;
+}
+
+void traceInterior(inout Trace tr, vec3 rd, float eps) {
+  vec3 inside = refract(rd, tr.n, 1.0 / uIor);
+  vec3 q = tr.p + inside * eps * 4.0;
+  vec3 exitDir = inside;
+  bool escaped = false;
+  for (int bounce = 0; bounce < 3; bounce++) {
+    for (int i = 0; i < 64; i++) {
+      float d = map(q);
+      if (d > -eps) break;
+      float stepLength = max(-d * 0.9, eps);
+      q += inside * stepLength;
+      tr.travel += stepLength;
+    }
+    vec3 n2 = normalAt(q);
+    tr.exitNormal = n2;
+    vec3 out1 = refract(inside, -n2, uIor);
+    if (dot(out1, out1) > 0.0) {
+      exitDir = out1;
+      escaped = true;
+      break;
+    }
+    inside = reflect(inside, -n2);
+    q += inside * eps * 4.0;
+    tr.bounces += 1.0;
+  }
+  if (!escaped) exitDir = inside;
+  if (exitDir.z > -0.2) exitDir = normalize(vec3(exitDir.xy, -0.2 - abs(exitDir.z)));
+  tr.q = q;
+  tr.inside = inside;
+  tr.exitDir = exitDir;
+  tr.escaped = escaped ? 1.0 : 0.0;
+}
+
+float bandOf(float cosi, float scatter) {
+  return max(smoothstep(0.42, 0.12, cosi), smoothstep(0.06, 0.24, scatter));
+}
+
+vec4 shadeTrace(Trace tr, vec3 rd, vec4 background, vec4 tone, vec2 w, vec2 tx, vec2 ty, vec2 rx, vec2 ry) {
+  if (tr.mode < 0.5) return background;
+  vec3 mirrorDir = reflect(rd, tr.n);
+  if (tr.mode < 1.5) {
+    vec4 edgeTone = tone * uReflection * 0.8 + light(mirrorDir, uReflection) * 0.5;
+    return mix(background, edgeTone + background * (1.0 - edgeTone.a), tr.cover * 0.7);
+  }
+  float cosi = clamp(-dot(rd, tr.n), 0.0, 1.0);
+  float f0 = pow((uIor - 1.0) / (uIor + 1.0), 2.0);
+  float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosi, 5.0);
+  float band = bandOf(cosi, (length(tx) + length(ty)) / max(uBound, 1.0));
+
+  vec4 mirror = tone * uReflection;
+  vec4 transmitted = tone;
+  if (band < 1.0) {
+    mirror = mirrorDir.z < -0.0005 ? content(landing(tr.p, mirrorDir, w), rx, ry) * uReflection : light(mirrorDir, uReflection);
+    vec2 hitT = landing(tr.q, tr.exitDir, w);
+    vec4 green = content(hitT, tx, ty);
+    vec4 red = green;
+    vec4 blue = green;
+    if (tr.escaped > 0.5 && uDispersion > 0.0) {
+      vec3 spread = vec3(-1.0, 0.0, 1.0) * uDispersion * 0.06;
+      vec3 dirR = refract(tr.inside, -tr.exitNormal, uIor + spread.x);
+      vec3 dirB = refract(tr.inside, -tr.exitNormal, uIor + spread.z);
+      if (dot(dirR, dirR) > 0.0 && dirR.z < -0.2) red = content(landing(tr.q, dirR, hitT), tx, ty);
+      if (dot(dirB, dirB) > 0.0 && dirB.z < -0.2) blue = content(landing(tr.q, dirB, hitT), tx, ty);
+    }
+    vec2 factors = lighting(hitT, 0.0);
+    red = shade(red, factors);
+    green = shade(green, factors);
+    blue = shade(blue, factors);
+    transmitted = mix(vec4(red.r, green.g, blue.b, green.a), tone, band);
+    mirror = mix(mirror, tone * uReflection, band);
+  }
+
+  vec3 tint = pow(max(uTint.rgb, vec3(0.001)), vec3(uTint.a * tr.travel / max(uRef, 1.0)));
+  transmitted.rgb *= tint;
+  float body = (1.0 - dot(tint, vec3(0.3333))) * 0.7;
+  transmitted += vec4(uTint.rgb * body, body) * (1.0 - transmitted.a);
+
+  vec4 reflected = mirrorDir.z < -0.0005 ? mirror * fresnel : light(mirrorDir, uReflection * fresnel);
+  vec4 glass = reflected + transmitted * (1.0 - reflected.a);
+  float edge = 1.0 - smoothstep(0.04, 0.3, cosi);
+  glass = mix(glass, mirror + background * (1.0 - mirror.a), edge);
+  vec2 facing = normalize(vec2(-0.42, 0.55));
+  float rimLight = pow(1.0 - cosi, 3.0) * (0.25 + 0.75 * abs(dot(normalize(tr.n.xy + 1e-5), facing))) * 0.55 * uReflection;
+  rimLight *= smoothstep(0.0, 0.08, cosi);
+  glass = vec4(rimLight) + glass * (1.0 - rimLight);
+  return glass;
 }
 
 void main() {
-  vec2 frag = vec2(gl_FragCoord.x, uPx.y - gl_FragCoord.y);
-  vec2 p = frag - uPx * 0.5;
-  float d = sd(p);
-  float m = clamp(0.5 - d, 0.0, 1.0);
+  vec2 w = gl_FragCoord.xy / uRatio;
+  if (uPass > 0.5) {
+    float caustic;
+    float dark = shadowAt(uShadowBox.xy + gl_FragCoord.xy / uShadowSize * uShadowBox.zw, caustic);
+    fragColor = vec4(dark / 0.42, caustic * 0.5, 0.0, 1.0);
+    return;
+  }
+  vec3 camera = vec3(uView * 0.5, uFocal);
+  vec3 ro = camera;
+  vec3 rd = normalize(vec3(w, 0.0) - camera);
+  float pixel = 1.0 / uRatio;
+  float eps = 0.25 * pixel;
 
-  float bevel = min(min(uBox.x, uBox.y) * 0.5, 9.0 * uDpr);
-  float depth = clamp(-d / bevel, 0.0, 1.0);
-  float edge = 1.0 - depth;
-  vec2 g = vec2(sd(p + vec2(1.0, 0.0)) - sd(p - vec2(1.0, 0.0)), sd(p + vec2(0.0, 1.0)) - sd(p - vec2(0.0, 1.0))) * 0.5;
-  vec2 gn = g / (length(g) + 1e-5);
-  vec2 bend = g * edge * edge * 1.6;
-  vec2 uv = p / uBox + 0.5;
+  Trace tr = traceSurface(ro, rd, eps, pixel);
+  if (tr.mode > 1.5) traceInterior(tr, rd, eps);
+  vec2 hitT = tr.mode > 1.5 ? landing(tr.q, tr.exitDir, w) : w;
+  vec2 hitR = tr.mode > 0.5 ? landing(tr.p, reflect(rd, tr.n), w) : w;
+  vec2 tx = dFdx(hitT);
+  vec2 ty = dFdy(hitT);
+  vec2 rx = dFdx(hitR);
+  vec2 ry = dFdy(hitR);
 
-  // What the glass sees through itself: the soft colour field, bent and split a little per channel (dispersion).
-  vec2 uvR = uv - bend * 0.18;
-  vec3 seen = vec3(backdrop(uvR + bend * 0.03).r, backdrop(uvR).g, backdrop(uvR - bend * 0.03).b);
-
-  // Tinted glass absorbs more light along a longer path: the grazing rim is deeper and more solid than the middle.
-  float path = 0.55 + 1.05 * edge * edge;
-  vec3 body = mix(seen, uTint * (0.98 + 0.12 * edge), uFill);
-  body *= 1.0 - 0.2 * edge * smoothstep(-0.1, 1.0, g.y) * (0.3 + 0.7 * uFill); // lower rim sits in shade
-  body *= mix(1.06, 0.92, smoothstep(0.1, 0.95, uv.y)) * mix(1.0, 1.0, uFill); // lighter on top, deeper below
-  float alpha = uOpacity * (0.42 + 0.58 * edge * edge + 0.1 * path * (1.0 - edge));
-  alpha = mix(alpha, 1.0, uSolid * 0.55 * uFill);
-
-  // Light gathered by the curved back wall: a bright crescent inside the lower edge.
-  float caustic = pow(max(gn.y, 0.0), 1.6) * exp(-pow((edge - 0.42) / 0.2, 2.0)) * (0.35 + 0.65 * uFill);
-  vec3 causticCol = mix(uTint, vec3(1.0, 0.93, 0.85), 0.6);
-
-  // Reflections: a window-light streak across the top, a crisp top-left rim, a soft bottom-right kick, and the pointer.
-  vec2 w = (uv - vec2(0.5, 0.24)) / vec2(0.36, 0.1);
-  float streak = exp(-dot(w, w)) * smoothstep(0.0, 0.3, depth) * 0.6;
-  float rim = pow(edge, 3.0);
-  float s1 = pow(max(dot(gn, normalize(vec2(-0.6, -0.8))), 0.0), 5.0) * rim;
-  float s3 = pow(max(dot(gn, normalize(vec2(0.6, 0.8))), 0.0), 8.0) * rim * 0.45;
-  vec2 toMouse = (uMouse - 0.5) * (uBox / min(uBox.x, uBox.y));
-  float s2 = pow(max(dot(gn, toMouse / (length(toMouse) + 1e-4)), 0.0), 4.0) * rim * uHover * 0.6;
-  float line = smoothstep(0.86, 1.0, edge); // thin bright edge where the glass meets the air
-  float lineLit = line * (0.35 + 0.65 * max(dot(gn, normalize(vec2(-0.5, -0.85))), 0.0));
-
-  float shine = streak + s1 * 0.95 + s2 + lineLit * 0.55;
-  vec3 col = body + causticCol * caustic * 0.55 + vec3(shine) + mix(vec3(1.0), uTint, 0.4) * s3 * 0.5;
-  float a = clamp(alpha + caustic * 0.25 + shine * 0.85 + s3 * 0.3, 0.0, 1.0) * m;
-
-  // Soft shadow under the piece, tinted by the glass, fading to nothing well before the canvas edge.
-  float ds = max(sd(p - vec2(0.0, 2.5 * uDpr)), 0.0);
-  float sh = exp(-ds / (3.2 * uDpr)) * (1.0 - smoothstep(0.0, uPad - 2.0 * uDpr, ds));
-  float sa = sh * 0.2 * uShadow * (1.0 - m);
-  vec3 shc = mix(vec3(0.17, 0.13, 0.1), uTint * 0.7, uFill * 0.85);
-
-  outColor = vec4(col * a + shc * sa * (1.0 - a), a + sa * (1.0 - a));
+  vec4 background = shade(vec4(0.0), lighting(w, 1.0)); // outside the glass the real page shows through
+  vec4 tone = vec4(0.0);
+  vec4 color = shadeTrace(tr, rd, background, tone, w, tx, ty, rx, ry);
+  ${supersample ? SUPERSAMPLE : ''}
+  float edgeDist = min(min(w.x, uView.x - w.x), min(w.y, uView.y - w.y));
+  fragColor = color * clamp(edgeDist / (uPadCss * 0.7), 0.0, 1.0);
 }`
 
 type Entry = {
@@ -107,19 +372,23 @@ type Entry = {
   ctx: CanvasRenderingContext2D
   w: number
   h: number
+  pad: number
   look: Look
   fill: number
   fillTarget: number
   hover: number
   hoverTarget: number
   mouse: [number, number]
-  time: number
-  solid: number
 }
+
+type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> }
 
 let gl: WebGL2RenderingContext | null = null
 let glCanvas: HTMLCanvasElement | null = null
-let uniforms: Record<string, WebGLUniformLocation | null> = {}
+let shadowMap: WebGLTexture | null = null
+let shadowTarget: WebGLFramebuffer | null = null
+let vertex: WebGLShader | null = null
+const programs = new Map<boolean, Program>()
 let failed = false
 const entries = new Set<Entry>()
 const active = new Set<Entry>()
@@ -135,48 +404,86 @@ function fail() {
   return false
 }
 
+function compile(context: WebGL2RenderingContext, type: number, source: string) {
+  const shader = context.createShader(type)!
+  context.shaderSource(shader, source)
+  context.compileShader(shader)
+  return shader
+}
+
 function setup(): boolean {
   if (gl) return true
   if (failed) return false
   glCanvas = document.createElement('canvas')
-  gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
-  if (!gl) return fail()
-  const context = gl
-  const compile = (type: number, src: string) => {
-    const s = context.createShader(type)!
-    context.shaderSource(s, src)
-    context.compileShader(s)
-    return s
-  }
-  const program = context.createProgram()!
-  context.attachShader(program, compile(context.VERTEX_SHADER, VERTEX))
-  context.attachShader(program, compile(context.FRAGMENT_SHADER, FRAGMENT))
-  context.linkProgram(program)
-  if (!context.getProgramParameter(program, context.LINK_STATUS)) {
-    console.error(context.getProgramInfoLog(program))
-    return fail()
-  }
-  context.useProgram(program)
+  const context = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
+  if (!context) return fail()
+  gl = context
+  vertex = compile(context, context.VERTEX_SHADER, VERTEX)
   context.bindVertexArray(context.createVertexArray())
-  const count = context.getProgramParameter(program, context.ACTIVE_UNIFORMS) as number
-  for (let i = 0; i < count; i++) {
-    const info = context.getActiveUniform(program, i)
-    if (info) uniforms[info.name] = context.getUniformLocation(program, info.name)
-  }
+
+  shadowMap = context.createTexture()
+  context.bindTexture(context.TEXTURE_2D, shadowMap)
+  context.texImage2D(context.TEXTURE_2D, 0, context.RGBA, SHADOW_SIZE, SHADOW_SIZE, 0, context.RGBA, context.UNSIGNED_BYTE, null)
+  context.texParameteri(context.TEXTURE_2D, context.TEXTURE_MIN_FILTER, context.LINEAR)
+  context.texParameteri(context.TEXTURE_2D, context.TEXTURE_MAG_FILTER, context.LINEAR)
+  context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_S, context.CLAMP_TO_EDGE)
+  context.texParameteri(context.TEXTURE_2D, context.TEXTURE_WRAP_T, context.CLAMP_TO_EDGE)
+  shadowTarget = context.createFramebuffer()
+  context.bindFramebuffer(context.FRAMEBUFFER, shadowTarget)
+  context.framebufferTexture2D(context.FRAMEBUFFER, context.COLOR_ATTACHMENT0, context.TEXTURE_2D, shadowMap, 0)
+  context.bindFramebuffer(context.FRAMEBUFFER, null)
+
   glCanvas.addEventListener('webglcontextlost', (ev) => {
     ev.preventDefault()
-    uniforms = {}
     fail()
   })
   return true
 }
 
+/** The shader is compiled once per quality level (extra rim samples when the screen is not high-density). */
+function programFor(supersample: boolean): Program | null {
+  const cached = programs.get(supersample)
+  if (cached) return cached
+  const context = gl!
+  const program = context.createProgram()!
+  context.attachShader(program, vertex!)
+  context.attachShader(program, compile(context, context.FRAGMENT_SHADER, fragmentFor(supersample)))
+  context.linkProgram(program)
+  if (!context.getProgramParameter(program, context.LINK_STATUS)) {
+    console.error(context.getProgramInfoLog(program))
+    fail()
+    return null
+  }
+  const uniforms: Program['uniforms'] = {}
+  const count = context.getProgramParameter(program, context.ACTIVE_UNIFORMS) as number
+  for (let i = 0; i < count; i++) {
+    const info = context.getActiveUniform(program, i)
+    if (info) uniforms[info.name] = context.getUniformLocation(program, info.name)
+  }
+  const entry = { program, uniforms }
+  programs.set(supersample, entry)
+  return entry
+}
+
+/** Column-major 3x3 of (rotation)^T / unit: maps a point in the page to the glass's own space. */
+function inverseMatrix(tiltX: number, tiltY: number, unit: number): Float32Array {
+  const cx = Math.cos(tiltX), sx = Math.sin(tiltX), cy = Math.cos(tiltY), sy = Math.sin(tiltY)
+  // R = Rx * Ry (row-major)
+  const r = [cy, 0, sy, sx * sy, cx, -sx * cy, -cx * sy, sx, cx * cy]
+  const out = new Float32Array(9)
+  for (let col = 0; col < 3; col++) for (let row = 0; row < 3; row++) out[col * 3 + row] = r[col * 3 + row] / unit // R^T[row][col] = R[col][row]
+  return out
+}
+
 function draw(e: Entry) {
   if (!gl || !glCanvas || e.w === 0 || e.h === 0) return
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const pad = GLASS_PAD * dpr
-  const W = Math.ceil(e.w * dpr + pad * 2)
-  const H = Math.ceil(e.h * dpr + pad * 2)
+  const viewW = e.w + e.pad * 2
+  const viewH = e.h + e.pad * 2
+  const W = Math.ceil(viewW * dpr)
+  const H = Math.ceil(viewH * dpr)
+  const prog = programFor(dpr < 1.75)
+  if (!prog) return
   if (glCanvas.width < W || glCanvas.height < H) {
     glCanvas.width = Math.max(glCanvas.width, W)
     glCanvas.height = Math.max(glCanvas.height, H)
@@ -185,24 +492,67 @@ function draw(e: Entry) {
     e.canvas.width = W
     e.canvas.height = H
   }
+
+  // Geometry, as in FluidGlass: the pill's height sets the unit; the camera hovers high above the page.
+  const unit = e.h / 2 / 0.294
+  const half = e.w / 2 / unit
+  const focal = Math.max(viewW, viewH) * 1.6
+  const height = unit * (0.35 + ELEVATION)
+  const cx = viewW / 2
+  const cy = viewH / 2
+  const bound = Math.hypot(e.w / 2, unit * 0.33) * 1.08 + 2
+  const light = [-0.42, 0.55, 1]
+  const lightLength = Math.hypot(light[0], light[1], light[2])
+  const footprint = bound * 1.6 * (SHADOW_SIZE / (SHADOW_SIZE - 6)) + 1
+  const footX = cx - (light[0] / light[2]) * height
+  const footY = cy - (light[1] / light[2]) * height
+  // Hovering tips the glass a little toward the pointer.
+  const tiltX = (e.mouse[1] - 0.5) * 0.5 * e.hover
+  const tiltY = -(e.mouse[0] - 0.5) * 0.5 * e.hover
+
+  gl.useProgram(prog.program)
+  const u = prog.uniforms
+  gl.uniform2f(u.uView, viewW, viewH)
+  gl.uniform1f(u.uRatio, dpr)
+  gl.uniform1f(u.uFocal, focal)
+  gl.uniform3f(u.uCenter, cx, cy, height)
+  gl.uniformMatrix3fv(u.uInverse, false, inverseMatrix(tiltX, tiltY, unit))
+  gl.uniform1f(u.uScale, unit)
+  gl.uniform1f(u.uBound, bound)
+  // FluidGlass divides distances by the bound (sized for a roughly round shape). A long button would dilute the tint
+  // and shadow falloff, so those use the size the piece would have as a circle of the same height.
+  gl.uniform1f(u.uRef, Math.hypot(e.h / 2, unit * 0.33) * 1.08 + 2)
+  gl.uniform1f(u.uHalf, half)
+  gl.uniform1f(u.uPadCss, e.pad)
+  gl.uniform1f(u.uIor, IOR)
+  gl.uniform1f(u.uDispersion, DISPERSION)
+  gl.uniform1f(u.uReflection, REFLECTION)
+  const tint = e.look.tint * e.fill * 1.6
+  gl.uniform4f(u.uTint, e.look.color[0], e.look.color[1], e.look.color[2], tint)
+  const see = Math.min(0.15 + 0.4 * e.fill + e.look.solid * 0.5 * e.fill, 1)
+  gl.uniform1f(u.uSee, see)
+  gl.uniform1f(u.uShadow, SHADOW)
+  gl.uniform3f(u.uLight, light[0] / lightLength, light[1] / lightLength, light[2] / lightLength)
+  gl.uniform4f(u.uShadowBox, footX - footprint, footY - footprint, footprint * 2, footprint * 2)
+  gl.uniform2f(u.uShadowSize, SHADOW_SIZE, SHADOW_SIZE)
+  gl.uniform1i(u.uShadowMap, 2)
+  gl.activeTexture(gl.TEXTURE2)
+
+  // Pass 1: the shadow and caustic map. Pass 2: the glass itself.
+  gl.bindTexture(gl.TEXTURE_2D, null)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowTarget)
+  gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE)
+  gl.uniform1f(u.uPass, 1)
+  gl.drawArrays(gl.TRIANGLES, 0, 3)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  gl.bindTexture(gl.TEXTURE_2D, shadowMap)
+
   gl.viewport(0, 0, W, H)
-  const u = uniforms
-  gl.uniform2f(u.uPx, W, H)
-  gl.uniform2f(u.uBox, e.w * dpr, e.h * dpr)
-  gl.uniform1f(u.uPad, pad)
-  gl.uniform1f(u.uDpr, dpr)
-  gl.uniform3f(u.uTint, e.look.color[0], e.look.color[1], e.look.color[2])
-  gl.uniform3f(u.uBase, 0.93, 0.89, 0.82)
-  gl.uniform1f(u.uFill, e.fill)
-  gl.uniform1f(u.uOpacity, EMPTY_OPACITY + (e.look.opacity - EMPTY_OPACITY) * e.fill)
-  gl.uniform1f(u.uShadow, e.look.shadow * (0.2 + 0.8 * e.fill))
-  gl.uniform2f(u.uMouse, e.mouse[0], e.mouse[1])
-  gl.uniform1f(u.uHover, e.hover)
-  gl.uniform1f(u.uTime, e.time)
-  gl.uniform1f(u.uSolid, e.solid)
   gl.clearColor(0, 0, 0, 0)
   gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.uniform1f(u.uPass, 0)
   gl.drawArrays(gl.TRIANGLES, 0, 3)
+
   // The drawn region sits in the bottom-left of the big canvas, so copy from its bottom rows.
   e.ctx.clearRect(0, 0, W, H)
   e.ctx.drawImage(glCanvas, 0, glCanvas.height - H, W, H, 0, 0, W, H)
@@ -213,7 +563,6 @@ function tick() {
   active.forEach((e) => {
     e.hover += (e.hoverTarget - e.hover) * 0.18
     e.fill += (e.fillTarget - e.fill) * 0.2
-    if (e.hoverTarget > 0) e.time += 0.016
     const settled = Math.abs(e.hoverTarget - e.hover) < 0.01 && Math.abs(e.fillTarget - e.fill) < 0.01
     if (settled) {
       e.hover = e.hoverTarget
@@ -237,7 +586,7 @@ function wake(e: Entry) {
 }
 
 /** Start drawing glass into `canvas` behind its parent. Returns `update` (change the look) and `cleanup`. */
-export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled: boolean, solid = 0) {
+export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled: boolean) {
   const host = canvas.parentElement!
   const ctx = canvas.getContext('2d')
   if (!ctx || !setup()) {
@@ -245,8 +594,8 @@ export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled
     return { update(_tint: GlassTint, _filled: boolean) {}, cleanup() {} }
   }
   const e: Entry = {
-    canvas, host, ctx, w: 0, h: 0, look: LOOKS[tint],
-    fill: filled ? 1 : 0, fillTarget: filled ? 1 : 0, hover: 0, hoverTarget: 0, mouse: [0.5, 0.5], time: 0, solid,
+    canvas, host, ctx, w: 0, h: 0, pad: 10, look: LOOKS[tint],
+    fill: filled ? 1 : 0, fillTarget: filled ? 1 : 0, hover: 0, hoverTarget: 0, mouse: [0.5, 0.5],
   }
   entries.add(e)
 
@@ -254,10 +603,12 @@ export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled
     // offsetWidth ignores scale transforms (the hover lift), so the shape isn't re-drawn mid-animation.
     e.w = host.offsetWidth
     e.h = host.offsetHeight
-    canvas.style.width = `${e.w + GLASS_PAD * 2}px`
-    canvas.style.height = `${e.h + GLASS_PAD * 2}px`
-    canvas.style.left = `${-GLASS_PAD}px`
-    canvas.style.top = `${-GLASS_PAD}px`
+    // Room for the soft shadow and caustic, which reach about half the piece's height beyond it.
+    e.pad = Math.min(Math.max(Math.round(e.h * 0.8), 12), 40)
+    canvas.style.width = `${e.w + e.pad * 2}px`
+    canvas.style.height = `${e.h + e.pad * 2}px`
+    canvas.style.left = `${-e.pad}px`
+    canvas.style.top = `${-e.pad}px`
     draw(e)
   })
   resize.observe(host)
