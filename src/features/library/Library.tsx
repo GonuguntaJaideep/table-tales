@@ -6,7 +6,8 @@ import { useCravingStore } from '../../store/useCravingStore'
 import { addToOrder } from '../plating/order'
 import { dailyPicks } from './dailySpecial'
 import { FoodArt } from './FoodArt'
-import { DIET_LABEL, type Diet } from './dishData'
+import { ALLERGEN_LABEL, ALLERGENS, DIET_LABEL, type Allergen, type Diet } from './dishData'
+import { DishDetail } from './DishDetail'
 import { CATEGORIES, FOODS, type Category, type Food } from './foods'
 
 /** The diet filters. Veg only also shows vegan dishes (vegan is a kind of veg); egg dishes stay out of both. */
@@ -94,6 +95,9 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
   const [diet, setDiet] = useState<DietFilter | null>(null)
+  const [avoid, setAvoid] = useState<Allergen[]>([])
+  const [avoidOpen, setAvoidOpen] = useState(false)
+  const [detail, setDetail] = useState<Food | null>(null)
   // For the first moments the page rises in one piece at a time; after that, new tiles (filtering) come in quickly.
   const [intro, setIntro] = useState(true)
   useEffect(() => {
@@ -122,11 +126,12 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
         (f) =>
           (category === 'All' || f.category === category) &&
           (diet === null || DIET_FILTERS[diet].diets.includes(f.diet)) &&
+          !f.allergens.some((a) => avoid.includes(a)) &&
           `${f.name} ${f.subtitle}`.toLowerCase().includes(q),
       ),
-    [category, diet, q],
+    [category, diet, avoid, q],
   )
-  const filtering = q !== '' || category !== 'All' || diet !== null
+  const filtering = q !== '' || category !== 'All' || diet !== null || avoid.length > 0
   const gridTitle = q ? `Results for “${query.trim()}”` : category === 'All' ? 'All foods' : category
 
   return (
@@ -163,8 +168,36 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
               {DIET_FILTERS[key].label}
             </button>
           ))}
+          <button
+            type="button"
+            aria-expanded={avoidOpen}
+            aria-controls="avoid-panel"
+            className={cx('chip', 'glass-host', avoid.length > 0 && 'chip--active')}
+            onClick={() => setAvoidOpen(!avoidOpen)}
+          >
+            <GlassBackdrop tint="ink" filled={avoid.length > 0} />
+            {avoid.length > 0 ? `Avoiding ${avoid.length}` : 'Avoid…'}
+          </button>
         </div>
       </div>
+
+      {avoidOpen && (
+        <div id="avoid-panel" className="avoid" role="group" aria-label="Avoid these allergens">
+          <span className="avoid__label">Hide dishes that typically contain</span>
+          {ALLERGENS.map((a) => (
+            <button
+              key={a}
+              type="button"
+              aria-pressed={avoid.includes(a)}
+              className="avoid__chip"
+              onClick={() => setAvoid((now) => (now.includes(a) ? now.filter((x) => x !== a) : [...now, a]))}
+            >
+              {ALLERGEN_LABEL[a]}
+            </button>
+          ))}
+          {avoid.length > 0 && <button type="button" className="avoid__clear" onClick={() => setAvoid([])}>Clear</button>}
+        </div>
+      )}
 
       {!filtering && (
         <ul className="suggest" aria-label="Suggestions">
@@ -204,6 +237,7 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
                     <span className="tile__name"><DietMark diet={food.diet} />{food.name}</span>
                     <span className="tile__sub">{food.subtitle}</span>
                   </button>
+                  <button type="button" className="tile__info" aria-label={`About ${food.name}`} onClick={() => setDetail(food)}>i</button>
                   {/* Its own button (not inside the tile's): tapping the count takes one off, so you don't need the picks drawer. */}
                   {qty > 0 && (
                     <button
@@ -224,6 +258,7 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
           </ul>
         )}
       </section>
+      <DishDetail food={detail} onClose={() => setDetail(null)} onAdd={onAdd} />
     </div>
   )
 }

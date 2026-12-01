@@ -84,16 +84,16 @@
     "tags": "taco, mexican, beef, food, taco, taco, taco, taco, taco"
   },
   "burrito": {
-    "user": "own photo",
-    "page": null,
-    "file": "Burrito.jpg",
-    "quality": 5.0
+    "user": "adoproducciones",
+    "page": "https://pixabay.com/photos/id-7217208/",
+    "pixabayId": 7217208,
+    "tags": "burrito, mexican, food, dish, meal, cuisine, delicious, tasty, lunch, snack, burrito, burrito, burrito, burrito, burrito"
   },
   "sandwich": {
-    "user": "own photo",
-    "page": null,
-    "file": "Italian Tofu Sandwich.jpg",
-    "quality": 5.0
+    "user": "WikimediaImages",
+    "page": "https://pixabay.com/photos/id-2201756/",
+    "pixabayId": 2201756,
+    "tags": "hamburger, burger, fast food, unhealthy, eat, lunch, meat, fat, diet, mcdonald's, mcchicken, burger, burger, burger, burger, burger, mcdonald's"
   },
   "nuggets": {
     "user": "own photo",
@@ -252,10 +252,10 @@
     "tags": "corn, corn on the cob, corn kernels, vegetables, food, nature, vegetable corn, corn, corn, corn, corn, corn"
   },
   "tomato": {
-    "user": "garten-gg",
-    "page": "https://pixabay.com/photos/meal-drink-tomatoes-garden-4586705/",
-    "pixabayId": 4586705,
-    "tags": "meal, nature, drink, tomatoes, garden, isolated, vitamins, healthy, red, vegetables, ripe, pick"
+    "user": "Shutterbug26",
+    "page": "https://pixabay.com/photos/id-1238255/",
+    "pixabayId": 1238255,
+    "tags": "tomatoes, vegetables, food, fresh, healthy, organic, ripe, nutrition, vitamins, ingredients, food photography, tomatoes, tomatoes, tomatoes, tomatoes, tomatoes"
   },
   "peach": {
     "user": "PublicDomainPictures",
@@ -304,5 +304,35 @@
     "page": "https://pixabay.com/photos/french-fries-potato-fast-food-chips-2640743/",
     "pixabayId": 2640743,
     "tags": "french fries, potato, fast food, chips, chips, chips, chips, chips, chips"
+  },
+  "cheese": {
+    "user": "Shutterbug26",
+    "page": "https://pixabay.com/photos/id-1238395/",
+    "pixabayId": 1238395,
+    "tags": "cheese, cheesy, closeup, close-up, colour, cook, cooking, culinary, dairy, delicatessen, diet, edible, flavour, food, fresh, groceries, health, healthy, ingredients, isolated, life, nutrition, nutritious, object, plain, produce, single, slice, smell, still, strong, studio, swiss, vegan, vegetarian, white, whole, yellow, cheese, cheese, cheese, cheese, cheese"
+  },
+  "milk": {
+    "user": "anaterate",
+    "page": "https://pixabay.com/photos/id-2740848/",
+    "pixabayId": 2740848,
+    "tags": "milk bottle, milk, bottle, glass, drink, refreshment, liquid, food, refreshing, fluid, direct marketing, regional, farm yard, glass bottle, isolated, lid, locked, milk bottle, milk, milk, milk, milk, milk"
+  },
+  "soft-serve": {
+    "user": "amwest97",
+    "page": "https://pixabay.com/photos/id-1101396/",
+    "pixabayId": 1101396,
+    "tags": "ice cream, frozen yoghurt, dessert, food, sweet, yogurt, yoghurt, frozen, ice, delicious, cone, ice cream, ice cream, ice cream, ice cream, ice cream, yogurt, yogurt, yoghurt"
+  },
+  "tea": {
+    "user": "suman",
+    "page": "https://pixabay.com/photos/id-92153/",
+    "pixabayId": 92153,
+    "tags": "milk tea, drink, glass, beverage, energy, cup, cafe, restaurant, basantapur, kathmandu, milk tea, milk tea, milk tea, milk tea, milk tea"
+  },
+  "peanuts": {
+    "user": "WikimediaImages",
+    "page": "https://pixabay.com/photos/id-2202383/",
+    "pixabayId": 2202383,
+    "tags": "food, eat, diet, planters, peanuts, pile, orange food, orange diet, orange eating, peanuts, peanuts, peanuts, peanuts, peanuts"
   }
 }

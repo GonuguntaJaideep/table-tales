@@ -51,6 +51,22 @@
 .pick__remove { background: none; color: var(--color-ink-soft); }
 .pick__remove:hover { background: rgb(229 83 61 / 0.14); color: var(--color-ink); }
 
+/* Pairings: a quiet row of up to three, one tap each. */
+.goes { padding: var(--space-3) 0; border-top: 1px solid var(--color-line); display: grid; gap: var(--space-2); }
+.goes__head { display: flex; justify-content: space-between; align-items: baseline; }
+.goes__head h3 { margin: 0; font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-soft); }
+.goes__all { border: 0; background: none; padding: 4px 8px; margin: -4px -8px; border-radius: var(--radius-sm); font-size: 0.82rem; color: var(--color-ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.goes__all:hover { color: var(--color-ink); }
+.goes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.goes li button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); padding: 6px 4px; border: 0; background: none; border-radius: var(--radius-sm); text-align: left; color: var(--color-ink); }
+.goes li button:hover { background: rgb(43 33 26 / 0.05); }
+.goes__art { font-size: 1.7rem; line-height: 1; }
+.goes__text { display: grid; min-width: 0; }
+.goes__name { font-weight: 600; font-size: 0.9rem; }
+.goes__why { font-size: 0.78rem; color: var(--color-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goes__plus { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgb(43 33 26 / 0.08); font-size: 1.1rem; }
+.goes li button:hover .goes__plus { background: var(--color-tomato); color: #fff; }
+
 .picks__footer { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-line); }
 .picks__footer .btn { width: 100%; }
 .picks__clear {

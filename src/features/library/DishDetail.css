@@ -1,0 +1,30 @@
+.detail {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 24px; background: #fff; color: var(--color-ink);
+  box-shadow: 0 0 0 1px rgb(43 33 26 / 0.07), 0 32px 80px rgb(43 33 26 / 0.28); overflow: hidden; /* the glass button's shadow canvas would otherwise add scrollbars */
+}
+.detail::backdrop { background: rgb(43 33 26 / 0.38); backdrop-filter: blur(3px); }
+.detail[open] { animation: detail-in 280ms var(--ease-out); }
+@keyframes detail-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+
+.detail__body { position: relative; display: grid; gap: var(--space-2); padding: var(--space-5) var(--space-5) 44px; text-align: center; justify-items: center; }
+.detail__close {
+  position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: rgb(43 33 26 / 0.06); color: var(--color-ink-soft); font-size: 1.3rem; line-height: 1;
+}
+.detail__close:hover { background: rgb(43 33 26 / 0.12); color: var(--color-ink); }
+.detail__art { font-size: 7rem; line-height: 1; }
+.detail__art img { filter: drop-shadow(0 12px 14px rgb(43 33 26 / 0.18)); }
+.detail__title { margin: var(--space-2) 0 0; font-size: 1.7rem; font-weight: 500; }
+.detail__sub { margin: 0; color: var(--color-ink-soft); }
+.detail__diet { margin: var(--space-2) 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+.detail__label { margin: var(--space-3) 0 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-soft); }
+.detail__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.detail__tags li { padding: 4px 12px; border-radius: 999px; background: rgb(43 33 26 / 0.06); font-size: 0.85rem; }
+.detail__none { margin: 0; font-size: 0.9rem; }
+.detail__note { margin: 0; font-size: 0.78rem; color: var(--color-ink-soft); }
+.detail__pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; }
+.detail__pairs li { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 0.9rem; }
+.detail__pair-name { font-weight: 600; }
+.detail__pair-why { color: var(--color-ink-soft); text-align: right; }
+.detail .btn { margin-top: var(--space-3); width: 100%; }
+@media (max-height: 640px) { .detail { overflow-y: auto; } }

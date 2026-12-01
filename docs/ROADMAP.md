@@ -1,11 +1,11 @@
 # Table Tales roadmap
 
-Status: planning. Nothing below is built unless it says so.
+Status: Phase 1 and 2 are built (dish data, diet marks, Veg/Vegan and Avoid filters, detail dialog, best-with in the picks drawer). Phases 3 and 4 are not.
 Last updated: 2026-12-01.
 
 ## Where we are
 
-- Done: landing, Choose, Card, PNG export, night theme, click ripple, 49 cut-out food photos (emoji for the rest).
+- Done: landing, Choose, Card, PNG export, night theme, click ripple, 56 cut-out food photos.
 - Today a food is only `id, name, category, art, vessel`. That is enough to plate a table, not enough to describe a dish.
 
 ## Principle for everything below

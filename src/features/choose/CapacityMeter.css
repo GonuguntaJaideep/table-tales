@@ -1,9 +1,9 @@
 .meter { margin: 0; display: grid; gap: var(--space-2); }
 .meter__row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
-.meter dt { font-weight: 600; }
+.meter dt { font-weight: 600; white-space: nowrap; }
 .meter dd { margin: 0; display: flex; align-items: center; gap: var(--space-2); color: var(--color-ink-soft); }
-.meter__dots { display: flex; gap: 7px; }
-.meter__dot { width: 16px; height: 16px; border-radius: 50%; --glass-flat: var(--color-line); }
+.meter__dots { display: flex; gap: 5px; }
+.meter__dot { width: 14px; height: 14px; border-radius: 50%; --glass-flat: var(--color-line); }
 .meter__dot--used { --glass-flat: var(--color-tomato); }
 .meter__count { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .meter__row--full .meter__count { color: var(--color-tomato-deep); }

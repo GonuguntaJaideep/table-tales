@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Button } from '../../components/Button'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
 import { FoodArt } from '../library/FoodArt'
 import { FOODS_BY_ID } from '../library/foods'
+import { suggestPairings } from '../library/pairings'
 import { DietMark } from '../../components/DietMark'
 import { CapacityMeter } from './CapacityMeter'
 import './Picks.css'
@@ -23,6 +24,7 @@ export function Picks({ open, onClose, onAdd, onPlate, onClear }: Props) {
   const decrementFood = useCravingStore((s) => s.decrementFood)
   const removeFood = useCravingStore((s) => s.removeFood)
   const total = order.reduce((sum, line) => sum + line.quantity, 0)
+  const suggestions = useMemo(() => suggestPairings(order.map((l) => l.foodId)), [order])
   const heading = useRef<HTMLHeadingElement>(null)
 
   // Opening moves focus into the drawer; Escape closes it.
@@ -66,6 +68,31 @@ export function Picks({ open, onClose, onAdd, onPlate, onClear }: Props) {
               )
             })}
           </ul>
+        )}
+
+        {suggestions.length > 0 && (
+          <section className="goes" aria-labelledby="goes-title">
+            <div className="goes__head">
+              <h3 id="goes-title">Goes well with</h3>
+              <button type="button" className="goes__all" onClick={() => suggestions.forEach((s) => onAdd(s.food.id))}>
+                Add all
+              </button>
+            </div>
+            <ul>
+              {suggestions.map(({ food, why }) => (
+                <li key={food.id}>
+                  <button type="button" onClick={() => onAdd(food.id)} aria-label={`Add ${food.name}: ${why}`}>
+                    <span className="goes__art" aria-hidden><FoodArt food={food} /></span>
+                    <span className="goes__text">
+                      <span className="goes__name">{food.name}</span>
+                      <span className="goes__why">{why}</span>
+                    </span>
+                    <span className="goes__plus" aria-hidden>+</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* Nothing picked yet: no actions to offer, so the footer stays away. */}

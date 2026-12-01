@@ -108,12 +108,31 @@
 .tile__badge:hover .tile__badge-minus, .tile__badge:focus-visible .tile__badge-minus { opacity: 1; transform: none; }
 .tile__badge:active { transform: scale(0.9); }
 
+/* The "about this dish" button: quiet until you hover or focus the tile (always there on touch screens). */
+.tile__info {
+  position: absolute; top: 2px; left: calc(50% - 5rem); width: 24px; height: 24px; padding: 0; border: 1px solid var(--color-line); border-radius: 50%;
+  background: #fff; color: var(--color-ink-soft); font: italic 600 0.78rem var(--font-display); line-height: 1; z-index: 1;
+  opacity: 0; transition: opacity var(--duration), color var(--duration), border-color var(--duration);
+}
+.tilecell:hover .tile__info, .tile__info:focus-visible { opacity: 1; }
+.tile__info:hover { color: var(--color-ink); border-color: var(--color-ink-soft); }
+@media (hover: none) { .tile__info { opacity: 0.85; } }
+
+/* ---------- Avoid-allergens panel ---------- */
+.avoid { max-width: 760px; margin: 0 auto var(--space-3); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.avoid__label { flex-basis: 100%; text-align: center; font-size: 0.8rem; color: var(--color-ink-soft); }
+.avoid__chip, .avoid__clear { padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; border: 1px solid var(--color-line); background: #fff; color: var(--color-ink-soft); transition: all var(--duration); }
+.avoid__chip:hover { color: var(--color-ink); border-color: var(--color-ink-soft); }
+.avoid__chip[aria-pressed='true'] { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.avoid__clear { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
+
 @media (max-width: 860px) {
   .library { padding: 0 var(--space-3) 96px; } /* room for the bottom bar */
   .suggest { gap: var(--space-2); }
   .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-4) var(--space-2); }
   .tile__art { font-size: 3.6rem; }
   .tile__badge { right: calc(50% - 3.6rem); }
+  .tile__info { left: calc(50% - 3.6rem); }
   .finder__chips { width: auto; }
 }
 @media (max-width: 520px) {

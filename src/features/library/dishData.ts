@@ -68,7 +68,7 @@ export const DISH_DATA: Record<string, DishInfo> = {
   cupcake: d('Chocolate & berry', 'egg', ['gluten', 'milk', 'egg'], [p('coffee', 'Bitter meets sweet'), p('tea', 'A small, polite treat')]),
   donut: d('Sugar-dusted, jam', 'egg', ['gluten', 'milk', 'egg'], [p('coffee', 'The morning duo'), p('milk', 'Dunk it')]),
   'ice-cream': d('Coffee & caramel', 'veg', ['milk'], [p('cookie', 'Crumble it in')]),
-  'soft-serve': d('Vanilla swirl, cone', 'veg', ['milk', 'gluten'], [p('strawberry', 'Sweet on sweet')]),
+  'soft-serve': d('Swirl and scoops, in cones', 'veg', ['milk', 'gluten'], [p('strawberry', 'Sweet on sweet')]),
   cookie: d('Chocolate chip stack', 'egg', ['gluten', 'milk', 'egg'], [p('milk', 'Cold and classic'), p('ice-cream', 'Warm meets cold')]),
   chocolate: d('Caramel-filled bar', 'veg', ['milk', 'soy'], [p('coffee', 'Bitter meets sweet')]),
   pancakes: d('Fluffy, maple syrup', 'egg', ['gluten', 'milk', 'egg'], [p('coffee', 'The morning duo'), p('strawberry', 'Fresh and tart')]),
@@ -77,9 +77,9 @@ export const DISH_DATA: Record<string, DishInfo> = {
   popcorn: d('Salted, movie-style', 'vegan', [], [p('cola', 'Cinema classic')]),
   pretzel: d('Salted, soft-baked', 'vegan', ['gluten'], [p('beer', 'Born for it')]),
   croissant: d('Buttery & flaky', 'veg', ['gluten', 'milk'], [p('coffee', 'The morning duo')]),
-  cheese: d('Aged cheddar wedge', 'veg', ['milk'], [p('wine', 'Sharp meets smooth'), p('grapes', 'Sweet against salty')]),
+  cheese: d('Swiss, with holes', 'veg', ['milk'], [p('wine', 'Sharp meets smooth'), p('grapes', 'Sweet against salty')]),
   chips: d('Salted, thin-sliced', 'vegan', [], [p('cola', 'Salty meets fizzy')]),
-  peanuts: d('Roasted & salted', 'vegan', ['peanut'], [p('beer', 'Bar-snack classic')]),
+  peanuts: d('Roasted, shelled', 'vegan', ['peanut'], [p('beer', 'Bar-snack classic')]),
   bagel: d('Chewy, toasted', 'vegan', ['gluten'], [p('egg', 'Breakfast, sorted'), p('coffee', 'The morning duo')]),
   egg: d('Sunny side up', 'egg', ['egg'], [p('bagel', 'Breakfast, sorted'), p('coffee', 'The morning duo')]),
 
@@ -90,7 +90,7 @@ export const DISH_DATA: Record<string, DishInfo> = {
   avocado: d('Halved & ripe', 'vegan', [], [p('egg', 'Perfect topping'), p('taco', 'Cool and creamy')]),
   grapes: d('Dark & seedless', 'vegan', [], [p('cheese', 'Sweet against salty')]),
   corn: d('Golden cob', 'vegan', [], [p('roast-chicken', 'A sweet, buttery side')]),
-  tomato: d('Vine-ripened', 'vegan', [], [p('salad', 'Fresh and clean')]),
+  tomato: d('On the vine', 'vegan', [], [p('salad', 'Fresh and clean')]),
   peach: d('Juicy & sun-ripened', 'vegan', [], [p('ice-cream', 'Fruit meets cream')]),
 
   // Drinks
@@ -100,6 +100,6 @@ export const DISH_DATA: Record<string, DishInfo> = {
   beer: d('Dark, malty ale', 'vegan', ['gluten'], [p('pretzel', 'Born for it'), p('skewers', 'Smoke and malt')], true),
   wine: d('Red & white', 'vegan', [], [p('cheese', 'Sharp meets smooth'), p('steak', 'Red wine and red meat')], true),
   cocktail: d('Citrus on ice', 'vegan', [], undefined, true),
-  milk: d('Cold, full cream', 'veg', ['milk'], [p('cookie', 'Cold and classic')]),
-  tea: d('Spiced masala chai', 'veg', ['milk'], [p('croissant', 'Tea-time treat')]),
+  milk: d('Cold, from the bottle', 'veg', ['milk'], [p('cookie', 'Cold and classic')]),
+  tea: d('Milky masala chai', 'veg', ['milk'], [p('croissant', 'Tea-time treat')]),
 }
