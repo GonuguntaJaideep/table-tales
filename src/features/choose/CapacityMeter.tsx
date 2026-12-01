@@ -1,4 +1,3 @@
-import type { Table } from '../plating/buildTable'
 import { PLATING } from '../plating/config'
 import { GlassBackdrop } from '../../components/glass/GlassBackdrop'
 import { cx } from '../../lib/classNames'
@@ -25,13 +24,11 @@ function Row({ label, used, max }: RowProps) {
   )
 }
 
-/** Shows how much of the table is taken: one row per kind of vessel. */
-export function CapacityMeter({ table }: { table: Table }) {
+/** Shows how many of the card's places are taken. */
+export function CapacityMeter({ total }: { total: number }) {
   return (
     <dl className="meter">
-      <Row label="Plates" used={table.plates.length} max={PLATING.maxPlates} />
-      <Row label="Bowls" used={table.bowls.length} max={PLATING.maxBowls} />
-      <Row label="Drinks" used={table.drinks.length} max={PLATING.maxDrinks} />
+      <Row label="On your card" used={total} max={PLATING.maxItems} />
     </dl>
   )
 }

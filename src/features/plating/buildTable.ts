@@ -12,7 +12,7 @@ export type DrinkPlan = { foodId: string; style: DrinkStyle }
 
 /** Something about the order that doesn't fit on the table. */
 export type Problem =
-  | { kind: 'too-many-plates' | 'too-many-bowls' | 'too-many-drinks'; limit: number }
+  | { kind: 'too-many-items'; limit: number }
   | { kind: 'unknown-food'; foodId: string }
 
 export type Table = {
@@ -33,6 +33,7 @@ function portionWeight(food: Food): number {
  * - Plate foods fill plates in the order they were added. When the next portion
  *   doesn't fit, a new plate is started.
  * - Every bowl food and every drink gets its own vessel (quantity 2 = 2 vessels).
+ * - The only limit is the total number of dishes on the card (`PLATING.maxItems`).
  * - It never cuts anything off. If the layout is over the limits it says so in
  *   `problems`, and the caller decides what to do.
  */
@@ -69,14 +70,10 @@ export function buildTable(
     }
   }
 
-  if (table.plates.length > PLATING.maxPlates) {
-    table.problems.push({ kind: 'too-many-plates', limit: PLATING.maxPlates })
-  }
-  if (table.bowls.length > PLATING.maxBowls) {
-    table.problems.push({ kind: 'too-many-bowls', limit: PLATING.maxBowls })
-  }
-  if (table.drinks.length > PLATING.maxDrinks) {
-    table.problems.push({ kind: 'too-many-drinks', limit: PLATING.maxDrinks })
-  }
+  const total =
+    table.plates.reduce((sum, p) => sum + p.servings.reduce((n, sv) => n + sv.count, 0), 0) +
+    table.bowls.length +
+    table.drinks.length
+  if (total > PLATING.maxItems) table.problems.push({ kind: 'too-many-items', limit: PLATING.maxItems })
   return table
 }

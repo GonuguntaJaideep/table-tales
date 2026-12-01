@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { DietMark } from '../../components/DietMark'
 import { GlassBackdrop } from '../../components/glass/GlassBackdrop'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
 import { addToOrder } from '../plating/order'
-import { vesselLabel } from '../plating/labels'
 import { dailyPicks } from './dailySpecial'
 import { FoodArt } from './FoodArt'
+import { DIET_LABEL, type Diet } from './dishData'
 import { CATEGORIES, FOODS, type Category, type Food } from './foods'
+
+/** The diet filters. Veg only also shows vegan dishes (vegan is a kind of veg); egg dishes stay out of both. */
+const DIET_FILTERS = {
+  veg: { label: 'Veg only', diets: ['veg', 'vegan'] as Diet[] },
+  vegan: { label: 'Vegan', diets: ['vegan'] as Diet[] },
+}
+type DietFilter = keyof typeof DIET_FILTERS
 import './Library.css'
 
 function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
@@ -85,6 +93,7 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
   const decrementFood = useCravingStore((s) => s.decrementFood)
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
+  const [diet, setDiet] = useState<DietFilter | null>(null)
   // For the first moments the page rises in one piece at a time; after that, new tiles (filtering) come in quickly.
   const [intro, setIntro] = useState(true)
   useEffect(() => {
@@ -108,10 +117,16 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
 
   const q = query.trim().toLowerCase()
   const visible = useMemo(
-    () => FOODS.filter((f) => (category === 'All' || f.category === category) && f.name.toLowerCase().includes(q)),
-    [category, q],
+    () =>
+      FOODS.filter(
+        (f) =>
+          (category === 'All' || f.category === category) &&
+          (diet === null || DIET_FILTERS[diet].diets.includes(f.diet)) &&
+          `${f.name} ${f.subtitle}`.toLowerCase().includes(q),
+      ),
+    [category, diet, q],
   )
-  const filtering = q !== '' || category !== 'All'
+  const filtering = q !== '' || category !== 'All' || diet !== null
   const gridTitle = q ? `Results for “${query.trim()}”` : category === 'All' ? 'All foods' : category
 
   return (
@@ -135,6 +150,19 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
               {name}
             </button>
           ))}
+          <span className="chip-divider" aria-hidden />
+          {(Object.keys(DIET_FILTERS) as DietFilter[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={diet === key}
+              className={cx('chip', 'glass-host', diet === key && 'chip--active')}
+              onClick={() => setDiet(diet === key ? null : key)}
+            >
+              <GlassBackdrop tint="ink" filled={diet === key} />
+              {DIET_FILTERS[key].label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -149,13 +177,15 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
       <section className="foods" aria-labelledby="foods-title">
         <h2 id="foods-title" className="foods__title rise" style={step(6)}>{gridTitle}</h2>
         {visible.length === 0 ? (
-          <p className="foods__empty">Nothing matches &ldquo;{query}&rdquo;. Try another word.</p>
+          <p className="foods__empty">
+            {q ? <>Nothing matches &ldquo;{query}&rdquo;. Try another word.</> : 'Nothing here yet for that filter.'}
+          </p>
         ) : (
           <ul className="grid">
             {visible.map((food, index) => {
               const qty = quantities[food.id] ?? 0
               const why = blocked[food.id]
-              const label = `Add ${food.name}, ${vesselLabel(food).toLowerCase()}`
+              const label = `Add ${food.name}, ${food.subtitle}, ${DIET_LABEL[food.diet].toLowerCase()}`
               return (
                 <li key={food.id} className="rise tilecell" style={step(intro ? 7 + Math.min(index, 14) * 0.45 : Math.min(index, 8) * 0.3)}>
                   <button
@@ -171,7 +201,8 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
                     }
                   >
                     <span className="tile__art"><FoodArt food={food} /></span>
-                    <span className="tile__name">{food.name}</span>
+                    <span className="tile__name"><DietMark diet={food.diet} />{food.name}</span>
+                    <span className="tile__sub">{food.subtitle}</span>
                   </button>
                   {/* Its own button (not inside the tile's): tapping the count takes one off, so you don't need the picks drawer. */}
                   {qty > 0 && (

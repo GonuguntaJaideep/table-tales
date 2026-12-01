@@ -36,7 +36,8 @@
 .pick__art { font-size: 2.2rem; line-height: 1; }
 .pick__art img { filter: drop-shadow(0 4px 5px rgb(43 33 26 / 0.16)); }
 .pick__text { display: grid; min-width: 0; }
-.pick__name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__name { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 0.95rem; min-width: 0; }
+.pick__name .diet { font-size: 0.72rem; }
 .pick__vessel { font-size: 0.78rem; color: var(--color-ink-soft); }
 .pick__stepper { display: flex; align-items: center; gap: var(--space-1); }
 .pick__stepper button, .pick__remove {

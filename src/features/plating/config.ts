@@ -9,10 +9,8 @@ export const PLATING = {
   normalWeight: 1,
   heartyWeight: 2,
 
-  /** Most vessels the table can hold. */
-  maxPlates: 3,
-  maxBowls: 3,
-  maxDrinks: 4,
+  /** Most dishes on one card, counting every portion. The collage can draw up to 16. */
+  maxItems: 12,
 
   /** Most of any single food you can ask for. */
   maxQuantityPerFood: 4,

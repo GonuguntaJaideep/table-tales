@@ -1,0 +1,5 @@
+/* Sizes use em, so the mark scales with the text next to it (and with the card's cqw type). */
+.diet { --diet: #2f8f46; flex: none; display: inline-grid; place-items: center; width: 1em; height: 1em; border: 0.11em solid var(--diet); border-radius: 0.18em; background: #fff; }
+.diet__dot { width: 0.46em; height: 0.46em; border-radius: 50%; background: var(--diet); }
+.diet--non { --diet: #8c4a28; }
+.diet--egg { --diet: #d99a12; }

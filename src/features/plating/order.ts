@@ -13,12 +13,8 @@ const refuse = (reason: RefusalReason, message: string): OrderResult => ({ ok: f
 
 function refusalMessage(problem: Problem): OrderResult {
   switch (problem.kind) {
-    case 'too-many-plates':
-      return refuse(problem.kind, `Your table is full: ${problem.limit} plates is the most that fits.`)
-    case 'too-many-bowls':
-      return refuse(problem.kind, `Your table is full: ${problem.limit} bowls is the most that fits.`)
-    case 'too-many-drinks':
-      return refuse(problem.kind, `Your table is full: ${problem.limit} drinks is the most that fits.`)
+    case 'too-many-items':
+      return refuse(problem.kind, `Your card is full: ${problem.limit} dishes is the most it holds.`)
     case 'unknown-food':
       return refuse(problem.kind, `That food isn't on the menu.`)
   }

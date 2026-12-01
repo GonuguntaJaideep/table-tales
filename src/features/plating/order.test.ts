@@ -41,34 +41,21 @@ describe('addToOrder', () => {
     }
   })
 
-  it('refuses a plate food when the plates are full, naming the limit', () => {
-    const order = addAll('pizza', 'steak', 'burger') // 3 hearty foods = 3 plates
-    const result = addToOrder(order, 'fish')
+  it('refuses a dish once the card is full, naming the limit', () => {
+    const order = addAll('taco', 'taco', 'taco', 'taco', 'cookie', 'cookie', 'cookie', 'cookie', 'ramen', 'ramen', 'ramen', 'ramen')
+    const result = addToOrder(order, 'coffee')
     expect(result.ok).toBe(false)
     if (!result.ok) {
-      expect(result.reason).toBe('too-many-plates')
-      expect(result.message).toContain(String(PLATING.maxPlates))
+      expect(result.reason).toBe('too-many-items')
+      expect(result.message).toContain(String(PLATING.maxItems))
     }
   })
 
-  it('still accepts a small food that fits into room left on a plate', () => {
-    const order = addAll('pizza', 'steak', 'burger') // each plate has 1 portion free
-    expect(addToOrder(order, 'cookie').ok).toBe(true)
-  })
-
-  it('refuses a fourth bowl and a fifth drink', () => {
-    const bowls = addAll('ramen', 'ramen', 'ramen')
-    expect(addToOrder(bowls, 'curry')).toMatchObject({ ok: false, reason: 'too-many-bowls' })
-
-    const drinks = addAll('coffee', 'coffee', 'coffee', 'coffee')
-    expect(addToOrder(drinks, 'wine')).toMatchObject({ ok: false, reason: 'too-many-drinks' })
-  })
-
   it('leaves the order unchanged when refusing (caller keeps the old one)', () => {
-    const order = addAll('ramen', 'ramen', 'ramen')
-    const result = addToOrder(order, 'curry')
+    const order = addAll('taco', 'taco', 'taco', 'taco', 'cookie', 'cookie', 'cookie', 'cookie', 'ramen', 'ramen', 'ramen', 'ramen')
+    const result = addToOrder(order, 'coffee')
     expect(result.ok).toBe(false)
-    expect(order).toHaveLength(1) // untouched
+    expect(order).toHaveLength(3) // untouched
   })
 
   it('refuses a food that is not in the library', () => {
@@ -99,8 +86,8 @@ describe('decrementInOrder and removeFromOrder', () => {
   })
 
   it('makes room again after removing something from a full table', () => {
-    const full = addAll('ramen', 'ramen', 'ramen')
+    const full = addAll('taco', 'taco', 'taco', 'taco', 'cookie', 'cookie', 'cookie', 'cookie', 'ramen', 'ramen', 'ramen', 'ramen')
     const room = decrementInOrder(full, 'ramen')
-    expect(addToOrder(room, 'curry').ok).toBe(true)
+    expect(addToOrder(room, 'coffee').ok).toBe(true)
   })
 })

@@ -36,3 +36,14 @@
   font-size: 4cqw; line-height: 1.3; color: var(--color-ink-soft);
   overflow-wrap: anywhere; text-wrap: balance;
 }
+
+/* Every dish with its diet mark and a quiet line about what it is: subtle, but readable at share size. */
+.card__details {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2cqw 4cqw;
+  font-size: 2.3cqw; line-height: 1.25; color: var(--color-ink-soft);
+}
+.card__details li { display: flex; align-items: baseline; gap: 1.2cqw; min-width: 0; }
+.card__details .diet { align-self: center; font-size: 2.1cqw; }
+.card__dish { flex: none; font-weight: 600; color: var(--color-ink); }
+.card__kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__more { grid-column: 1 / -1; }

@@ -292,5 +292,17 @@
     "page": "https://pixabay.com/photos/glass-drink-stemware-crystalware-8320734/",
     "pixabayId": 8320734,
     "tags": "glass, drink, stemware, crystalware, beverage, beautiful wallpaper, background, isolated on black, cocktail, party, celebration, black background, glassware"
+  },
+  "rice-bowl": {
+    "user": "PublicDomainPictures",
+    "page": "https://pixabay.com/photos/egg-bowl-of-rice-japanese-food-food-72285/",
+    "pixabayId": 72285,
+    "tags": "egg, bowl of rice, japanese food, food, donburi, oyakodon, chicken, white back, donburi, donburi, donburi, donburi, oyakodon, oyakodon, oyakodon, oyakodon, oyakodon"
+  },
+  "chips": {
+    "user": "Fotorech",
+    "page": "https://pixabay.com/photos/french-fries-potato-fast-food-chips-2640743/",
+    "pixabayId": 2640743,
+    "tags": "french fries, potato, fast food, chips, chips, chips, chips, chips, chips"
   }
 }

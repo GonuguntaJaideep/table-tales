@@ -88,24 +88,14 @@ describe('buildTable: bowls and drinks', () => {
 })
 
 describe('buildTable: limits and bad data', () => {
-  it('reports too many plates but still returns the layout', () => {
-    const t = buildTable([line('pizza'), line('steak'), line('burger'), line('fish')])
-    expect(t.plates).toHaveLength(PLATING.maxPlates + 1)
-    expect(t.problems).toEqual([{ kind: 'too-many-plates', limit: PLATING.maxPlates }])
+  it('reports too many items but still returns the layout', () => {
+    const t = buildTable([line('taco', 4), line('fries', 4), line('cookie', 4), line('coffee')])
+    expect(t.problems).toEqual([{ kind: 'too-many-items', limit: PLATING.maxItems }])
+    expect(t.plates.length + t.drinks.length).toBeGreaterThan(0)
   })
 
-  it('reports too many bowls', () => {
-    const t = buildTable([line('ramen', PLATING.maxBowls + 1)])
-    expect(t.problems).toEqual([{ kind: 'too-many-bowls', limit: PLATING.maxBowls }])
-  })
-
-  it('reports too many drinks', () => {
-    const t = buildTable([line('coffee', PLATING.maxDrinks + 1)])
-    expect(t.problems).toEqual([{ kind: 'too-many-drinks', limit: PLATING.maxDrinks }])
-  })
-
-  it('reports no problem exactly at the limits', () => {
-    const t = buildTable([line('pizza'), line('steak'), line('burger'), line('ramen', 3), line('coffee', 4)])
+  it('reports no problem exactly at the limit, whatever mix of vessels', () => {
+    const t = buildTable([line('taco', 4), line('ramen', 4), line('coffee', 4)])
     expect(t.problems).toEqual([])
   })
 

@@ -36,6 +36,7 @@
   transition: color var(--duration);
 }
 .chip:hover { color: var(--color-ink); }
+.chip-divider { flex: none; align-self: center; width: 1px; height: 18px; background: var(--color-line); }
 .chip--active, .chip--active:hover { color: #fff; --glass-flat: var(--color-ink); }
 
 /* ---------- Three suggestions; the middle one is today's special ---------- */
@@ -84,7 +85,9 @@
 .tile__art img { filter: drop-shadow(0 8px 10px rgb(43 33 26 / 0.16)); }
 .tile:hover .tile__art { transform: translateY(-5px) scale(1.05); }
 .tile:active .tile__art { transform: scale(0.96); }
-.tile__name { font-size: 0.9rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile__name { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.9rem; max-width: 100%; min-width: 0; }
+.tile__name .diet { font-size: 0.72rem; }
+.tile__sub { max-width: 100%; margin-top: -4px; font-size: 0.75rem; color: var(--color-ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile--picked .tile__name { font-weight: 600; }
 .tile--picked .tile__name::after { content: ''; display: block; height: 2px; margin-top: 4px; border-radius: 2px; background: var(--color-tomato); }
 /* The table can't take this one right now: quieter, no lift. Still tappable, so it can explain itself. */

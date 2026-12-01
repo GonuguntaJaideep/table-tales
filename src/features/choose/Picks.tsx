@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button } from '../../components/Button'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
 import { FoodArt } from '../library/FoodArt'
 import { FOODS_BY_ID } from '../library/foods'
-import { buildTable } from '../plating/buildTable'
-import { vesselLabel } from '../plating/labels'
+import { DietMark } from '../../components/DietMark'
 import { CapacityMeter } from './CapacityMeter'
 import './Picks.css'
 
@@ -23,7 +22,6 @@ export function Picks({ open, onClose, onAdd, onPlate, onClear }: Props) {
   const order = useCravingStore((s) => s.order)
   const decrementFood = useCravingStore((s) => s.decrementFood)
   const removeFood = useCravingStore((s) => s.removeFood)
-  const table = useMemo(() => buildTable(order), [order])
   const total = order.reduce((sum, line) => sum + line.quantity, 0)
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -55,8 +53,8 @@ export function Picks({ open, onClose, onAdd, onPlate, onClear }: Props) {
                 <li key={line.foodId} className="pick">
                   <span className="pick__art" aria-hidden><FoodArt food={food} /></span>
                   <div className="pick__text">
-                    <span className="pick__name">{food.name}</span>
-                    <span className="pick__vessel">{vesselLabel(food)}</span>
+                    <span className="pick__name"><DietMark diet={food.diet} />{food.name}</span>
+                    <span className="pick__vessel">{food.subtitle}</span>
                   </div>
                   <div className="pick__stepper">
                     <button type="button" aria-label={`Remove one ${food.name}`} onClick={() => decrementFood(food.id)}>−</button>
@@ -75,7 +73,7 @@ export function Picks({ open, onClose, onAdd, onPlate, onClear }: Props) {
           <div className="picks__footer">
             <Button onClick={onPlate}>{`Plate it (${total})`}</Button>
             <button type="button" className="picks__clear" onClick={onClear}>Clear all</button>
-            <CapacityMeter table={table} />
+            <CapacityMeter total={total} />
           </div>
         )}
       </aside>

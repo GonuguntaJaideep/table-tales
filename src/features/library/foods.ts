@@ -8,6 +8,8 @@
  * To add an item, add a line below using plate(), bowl() or drink().
  */
 
+import { DISH_DATA, type DishInfo } from './dishData'
+
 export const CATEGORIES = ['Mains', 'Fast food', 'Asian', 'Sweet', 'Snacks', 'Fresh', 'Drinks'] as const
 export type Category = (typeof CATEGORIES)[number]
 
@@ -34,7 +36,10 @@ export type PlateFood = FoodBase & {
 export type BowlFood = FoodBase & { vessel: 'bowl' }
 export type DrinkFood = FoodBase & { vessel: 'drink'; drinkStyle: DrinkStyle; /** Colour of the liquid when the drink is drawn. */ liquid: string }
 
-export type Food = PlateFood | BowlFood | DrinkFood
+export type PlainFood = PlateFood | BowlFood | DrinkFood
+
+/** A food as the app uses it: how it is drawn and plated, plus what it is (see dishData.ts). */
+export type Food = PlainFood & DishInfo
 
 type Options = { hearty?: boolean; builtInVessel?: boolean }
 
@@ -46,17 +51,17 @@ const artFor = (id: string, e: string): FoodArt => {
   return src ? { kind: 'image', src } : { kind: 'emoji', emoji: e }
 }
 
-const plate = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
+const plate = (id: string, name: string, e: string, category: Category, opts: Options = {}): PlainFood => ({
   id, name, category, art: artFor(id, e), vessel: 'plate', ...opts,
 })
-const bowl = (id: string, name: string, e: string, category: Category, opts: Options = {}): Food => ({
+const bowl = (id: string, name: string, e: string, category: Category, opts: Options = {}): PlainFood => ({
   id, name, category, art: artFor(id, e), vessel: 'bowl', builtInVessel: opts.builtInVessel,
 })
-const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle, liquid: string): Food => ({
+const drink = (id: string, name: string, e: string, drinkStyle: DrinkStyle, liquid: string): PlainFood => ({
   id, name, category: 'Drinks', art: artFor(id, e), vessel: 'drink', drinkStyle, liquid, builtInVessel: true,
 })
 
-export const FOODS: Food[] = [
+const BASE_FOODS: PlainFood[] = [
   // Mains
   plate('spaghetti', 'Spaghetti', '🍝', 'Mains', { hearty: true, builtInVessel: true }),
   plate('steak', 'Steak', '🥩', 'Mains', { hearty: true }),
@@ -127,5 +132,11 @@ export const FOODS: Food[] = [
   drink('milk', 'Milk', '🥛', 'glass', '#fffaf0'),
   drink('tea', 'Tea', '🍵', 'mug', '#c98a3b'),
 ]
+
+export const FOODS: Food[] = BASE_FOODS.map((f) => {
+  const info = DISH_DATA[f.id]
+  if (!info) throw new Error('No dish data for ' + f.id + ' in dishData.ts')
+  return { ...f, ...info }
+})
 
 export const FOODS_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))
