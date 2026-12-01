@@ -1,5 +1,6 @@
 import type { Table } from '../plating/buildTable'
 import { PLATING } from '../plating/config'
+import { GlassBackdrop } from '../../components/glass/GlassBackdrop'
 import { cx } from '../../lib/classNames'
 import './CapacityMeter.css'
 
@@ -13,7 +14,9 @@ function Row({ label, used, max }: RowProps) {
       <dd aria-label={`${used} of ${max} used`}>
         <span className="meter__dots" aria-hidden>
           {Array.from({ length: max }, (_, i) => (
-            <span key={i} className={cx('meter__dot', i < used && 'meter__dot--used')} />
+            <span key={i} className={cx('meter__dot', 'glass-host', i < used && 'meter__dot--used')}>
+              <GlassBackdrop tint="coral" filled={i < used} />
+            </span>
           ))}
         </span>
         <span className="meter__count">{full ? 'Full' : `${used}/${max}`}</span>

@@ -1,7 +1,7 @@
-.scene { display: block; width: 100%; height: auto; }
+.scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
-/* Shape colours are set on the shapes themselves in TableScene.tsx (see the note
-   there), so only the drop-in animation lives here. */
+/* Each food drops in. Shadows are set on the shapes themselves in CollageScene.tsx
+   (see the note there), so only the drop-in animation lives here. */
 .scene__pop {
   transform-box: fill-box; transform-origin: center;
   animation: scene-pop 520ms var(--ease-out) both;

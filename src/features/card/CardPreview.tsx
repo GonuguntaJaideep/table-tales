@@ -3,7 +3,7 @@ import { cx } from '../../lib/classNames'
 import { buildTable, type OrderLine } from '../plating/buildTable'
 import { CARD_HEADING } from './cardConfig'
 import { describeOrder } from './describeOrder'
-import { TableScene } from './TableScene'
+import { CollageScene } from './CollageScene'
 import './CardPreview.css'
 
 /** Sentences longer than this get smaller type so they always fit on the card. */
@@ -18,7 +18,7 @@ type Props = {
   exporting?: boolean
 }
 
-/** The shareable card: a heading, an auto-written sentence, the plated table, and an optional note. */
+/** The shareable card: a heading, an auto-written sentence, the food collage, and an optional note. */
 export function CardPreview({ order, note, ref, exporting }: Props) {
   const table = useMemo(() => buildTable(order), [order])
   const sentence = useMemo(() => describeOrder(order), [order])
@@ -40,7 +40,7 @@ export function CardPreview({ order, note, ref, exporting }: Props) {
         </header>
 
         <div className="card__scene">
-          <TableScene table={table} label={sentence} />
+          <CollageScene table={table} label={sentence} />
         </div>
 
         {trimmedNote && <p className="card__note">{`“${trimmedNote}”`}</p>}

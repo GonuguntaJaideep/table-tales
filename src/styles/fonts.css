@@ -3,3 +3,10 @@
    Manrope: UI text, SemiBold only. */
 @font-face { font-family: 'Aktura'; src: url('../features/landing/assets/Aktura-Regular.woff2') format('woff2'); font-display: block; }
 @font-face { font-family: 'Manrope'; font-weight: 600; src: url('../features/landing/assets/Manrope-SemiBold.ttf') format('truetype'); font-display: block; }
+/* Heading serif: Fraunces (SIL Open Font License, see assets/fonts/headings/Fraunces-LICENSE.txt). */
+@font-face { font-family: 'Fraunces'; font-weight: 400; font-style: normal; src: url('../assets/fonts/headings/fraunces-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 500; font-style: normal; src: url('../assets/fonts/headings/fraunces-500.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 600; font-style: normal; src: url('../assets/fonts/headings/fraunces-600.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 700; font-style: normal; src: url('../assets/fonts/headings/fraunces-700.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 400; font-style: italic; src: url('../assets/fonts/headings/fraunces-400-italic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Fraunces'; font-weight: 500; font-style: italic; src: url('../assets/fonts/headings/fraunces-500-italic.woff2') format('woff2'); font-display: swap; }

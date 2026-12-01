@@ -1,38 +1,92 @@
-.picks {
-  grid-area: picks; min-height: 0;
-  display: flex; flex-direction: column; gap: var(--space-3);
-  background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft); padding: var(--space-4) var(--space-3) var(--space-3);
-  overflow: hidden; animation: panel-in 380ms var(--ease-out) both;
+/* Your picks: a drawer from the right on desktop, a bottom sheet on phones. */
+.scrim {
+  position: fixed; inset: 0; z-index: 30; background: rgb(43 33 26 / 0.28);
+  opacity: 0; pointer-events: none; transition: opacity 260ms var(--ease-out);
 }
-@keyframes panel-in { from { opacity: 0; transform: translateX(16px); } }
-.picks h2 { font-size: 1.9rem; line-height: 1.1; }
+.scrim--open { opacity: 1; pointer-events: auto; }
+
+.picks {
+  position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3);
+  background: #fff; box-shadow: -24px 0 60px rgb(43 33 26 / 0.16);
+  transform: translateX(104%); visibility: hidden;
+  transition: transform 380ms var(--ease-out), visibility 0s linear 380ms;
+}
+.picks--open { transform: none; visibility: visible; transition: transform 380ms var(--ease-out); }
+
+.picks__head { display: flex; justify-content: space-between; align-items: center; }
+.picks h2:focus { outline: none; }
+.picks h2 { font-size: 1.7rem; font-weight: 500; line-height: 1.1; }
+.picks__close {
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: var(--color-ink-soft); font-size: 1.6rem; line-height: 1; transition: background var(--duration);
+}
+.picks__close:hover { background: rgb(43 33 26 / 0.06); color: var(--color-ink); }
+.picks__empty { margin: var(--space-4) 0; color: var(--color-ink-soft); }
+
 .picks__list {
-  flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0 var(--space-1) 0 0;
-  display: grid; gap: var(--space-2); align-content: start; overflow-y: auto; overflow-x: hidden;
+  flex: 1; min-height: 0; list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--space-1); align-content: start; overflow-y: auto; overflow-x: hidden;
 }
 .pick {
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  background: var(--color-raised); border-radius: var(--radius-sm); box-shadow: var(--shadow-soft);
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--color-line);
   animation: pick-in 320ms var(--ease-out) both;
 }
-.pick__art { font-size: 1.8rem; line-height: 1; }
+.pick__art { font-size: 2.2rem; line-height: 1; }
+.pick__art img { filter: drop-shadow(0 4px 5px rgb(43 33 26 / 0.16)); }
 .pick__text { display: grid; min-width: 0; }
-.pick__name { font-weight: 600; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pick__vessel { font-size: 0.75rem; color: var(--color-ink-soft); }
+.pick__name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick__vessel { font-size: 0.78rem; color: var(--color-ink-soft); }
 .pick__stepper { display: flex; align-items: center; gap: var(--space-1); }
 .pick__stepper button, .pick__remove {
-  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; line-height: 1;
-  background: var(--color-line); color: var(--color-ink); font-size: 1.1rem;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; line-height: 1;
+  background: rgb(43 33 26 / 0.07); color: var(--color-ink); font-size: 1.1rem;
   transition: background var(--duration), transform var(--duration) var(--ease-out);
 }
-.pick__stepper button:hover { background: oklch(0.38 0.014 60); }
+.pick__stepper button:hover { background: rgb(43 33 26 / 0.14); }
 .pick__stepper button:active { transform: scale(0.88); }
 .pick__qty { min-width: 1.4em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pick__remove { background: none; color: var(--color-ink-soft); }
-.pick__remove:hover { background: rgb(229 83 61 / 0.18); color: var(--color-ink); }
-.picks__footer { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 2px solid var(--color-line); }
+.pick__remove:hover { background: rgb(229 83 61 / 0.14); color: var(--color-ink); }
+
+.picks__footer { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-line); }
 .picks__footer .btn { width: 100%; }
+.picks__clear {
+  justify-self: center; padding: 6px 12px; border: 0; background: none; border-radius: var(--radius-sm);
+  color: var(--color-ink-soft); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px;
+}
+.picks__clear:hover { color: var(--color-ink); }
+.picks__footer .meter { padding-top: var(--space-3); border-top: 1px solid var(--color-line); }
 @keyframes pick-in { from { opacity: 0; transform: translateX(12px); } }
-@media (prefers-reduced-motion: reduce) { .pick, .picks { animation: none; } }
+
+/* ---------- Phones: bottom bar + bottom sheet ---------- */
+.picks-bar { display: none; }
+@media (max-width: 860px) {
+  .picks-bar {
+    position: fixed; z-index: 25; left: var(--space-3); right: var(--space-3); bottom: var(--space-3);
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-3);
+    padding: 8px 8px 8px 10px; border-radius: 999px; background: #fff;
+    box-shadow: 0 10px 30px rgb(43 33 26 / 0.22), inset 0 0 0 1px var(--color-line);
+    animation: bar-in 320ms var(--ease-out) both;
+  }
+  .picks-bar__view {
+    display: inline-flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; background: none;
+    color: var(--color-ink); font-weight: 600;
+  }
+  .picks-bar__count {
+    min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
+    --glass-flat: var(--color-tomato); color: #fff; font-size: 0.85rem; font-variant-numeric: tabular-nums;
+  }
+  .picks {
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 82vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -20px 50px rgb(43 33 26 / 0.2);
+    transform: translateY(104%);
+  }
+  .picks--open { transform: none; }
+}
+@keyframes bar-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pick, .picks-bar { animation: none; }
+  .picks, .scrim { transition: none; }
+}

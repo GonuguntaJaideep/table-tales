@@ -1,0 +1,7 @@
+/* Glass pieces: the host keeps its own label on top; the shader canvas sits behind it. */
+:where(.glass-host) { position: relative; }
+.glass-host { isolation: isolate; }
+.glass-canvas { position: absolute; z-index: -1; pointer-events: none; }
+/* If WebGL isn't available, fall back to a flat colour so nothing disappears. */
+.glass-host--flat .glass-canvas { display: none; }
+.glass-host--flat { background: var(--glass-flat, var(--color-line)); }

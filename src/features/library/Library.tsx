@@ -1,66 +1,100 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { GlassBackdrop } from '../../components/glass/GlassBackdrop'
 import { cx } from '../../lib/classNames'
 import { useCravingStore } from '../../store/useCravingStore'
 import { addToOrder } from '../plating/order'
-import { PLATING } from '../plating/config'
 import { vesselLabel } from '../plating/labels'
+import { dailyPicks } from './dailySpecial'
 import { FoodArt } from './FoodArt'
-import { CATEGORIES, FOODS, FOODS_BY_ID, type Category } from './foods'
-import { TableStrip } from './TableStrip'
+import { CATEGORIES, FOODS, type Category, type Food } from './foods'
 import './Library.css'
 
-/** The three foods offered as a starting point on the first view. */
-const SUGGESTION_IDS = ['spaghetti', 'pizza', 'coffee']
-
-function SearchField({
-  value, onChange, onFocus, label, size = 'large', focusOnMount = false,
-}: {
-  value: string
-  onChange: (value: string) => void
-  onFocus?: () => void
-  label: string
-  size?: 'large' | 'small'
-  /** Take over keyboard focus (cursor at the end) when this field first appears. */
-  focusOnMount?: boolean
-}) {
-  const input = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const el = input.current
-    if (focusOnMount && el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length) }
-  }, [focusOnMount])
+function SearchField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <label className={cx('search', `search--${size}`)}>
+    <label className="search rise" style={step(1)}>
       <svg className="search__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden>
         <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
         <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
       <input
-        ref={input}
         className="search__input"
         type="search"
         placeholder="Search foods and drinks"
-        aria-label={label}
+        aria-label="Search foods and drinks"
         autoComplete="off"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onFocus={onFocus}
       />
     </label>
   )
 }
 
-/** The main panel. It starts as a calm "what are you craving?" prompt with a few ideas, and
-    opens into the full searchable catalogue as soon as you search, explore, or pick something.
-    Adding is handled by the parent, so it can react when the table is full. */
+/** A thin gold ring with a dotted outer ring and four small diamonds: the "special" frame around a photo. */
+function GoldFrame() {
+  const diamonds = [[50, 1], [99, 50], [50, 99], [1, 50]]
+  return (
+    <svg className="special__frame" viewBox="0 0 100 100" aria-hidden>
+      <defs>
+        <linearGradient id="gold-ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f1d98f" />
+          <stop offset="0.45" stopColor="#b8913a" />
+          <stop offset="0.7" stopColor="#f6e7b4" />
+          <stop offset="1" stopColor="#9d7625" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="none" stroke="url(#gold-ring)" strokeWidth="0.7" />
+      <circle cx="50" cy="50" r="50" fill="none" stroke="#b8913a" strokeOpacity="0.55" strokeWidth="0.5" strokeDasharray="0.4 1.6" strokeLinecap="round" />
+      {diamonds.map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x - 1.6} y={y - 1.6} width="3.2" height="3.2" fill="url(#gold-ring)" transform={`rotate(45 ${x} ${y})`} />
+      ))}
+    </svg>
+  )
+}
+
+/** Delay for the page's rise-in: step n starts n * 90ms after the first. */
+const step = (n: number) => ({ '--step': n }) as CSSProperties
+
+function Suggestion({ food, special, delay, onAdd }: { food: Food; special?: boolean; delay: CSSProperties; onAdd: (foodId: string) => void }) {
+  return (
+    <li className={cx('suggest__item rise', special && 'suggest__item--special')} style={delay}>
+      <button type="button" onClick={() => onAdd(food.id)} aria-label={`Add ${food.name}${special ? ", today's special" : ''}`}>
+        {special && (
+          <span className="special__badge">
+            <span className="special__orn" aria-hidden>✦</span>
+            Today&rsquo;s special
+            <span className="special__orn" aria-hidden>✦</span>
+          </span>
+        )}
+        <span className="suggest__stage">
+          {special && <GoldFrame />}
+          <span className="suggest__art" aria-hidden><FoodArt food={food} /></span>
+        </span>
+        <span className="suggest__name">{food.name}</span>
+      </button>
+    </li>
+  )
+}
+
+/**
+ * The whole Choose page in one scroll: a headline, then search and categories (which stay
+ * pinned under the header), then three suggestions (one is today's special), then every food.
+ * Adding is handled by the parent, so it can react when the table is full.
+ */
 export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
   const order = useCravingStore((s) => s.order)
-  const [exploring, setExploring] = useState(false)
+  const decrementFood = useCravingStore((s) => s.decrementFood)
   const [category, setCategory] = useState<Category | 'All'>('All')
   const [query, setQuery] = useState('')
-  // True when the catalogue was opened by using the search box, so its own search box takes over typing.
-  const [searchOpened, setSearchOpened] = useState(false)
+  // For the first moments the page rises in one piece at a time; after that, new tiles (filtering) come in quickly.
+  const [intro, setIntro] = useState(true)
+  useEffect(() => {
+    const t = setTimeout(() => setIntro(false), 2200)
+    return () => clearTimeout(t)
+  }, [])
 
   const quantities = useMemo(() => Object.fromEntries(order.map((l) => [l.foodId, l.quantity])), [order])
+  // Chosen once when the page opens, from today's date.
+  const [{ special, others }] = useState(() => dailyPicks(new Date()))
 
   // Which foods the table can't take right now (and why), so those tiles can say so before they are tapped.
   const blocked = useMemo(() => {
@@ -72,121 +106,93 @@ export function Library({ onAdd }: { onAdd: (foodId: string) => void }) {
     return map
   }, [order])
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return FOODS.filter(
-      (f) => (category === 'All' || f.category === category) && f.name.toLowerCase().includes(q),
-    )
-  }, [category, query])
+  const q = query.trim().toLowerCase()
+  const visible = useMemo(
+    () => FOODS.filter((f) => (category === 'All' || f.category === category) && f.name.toLowerCase().includes(q)),
+    [category, q],
+  )
+  const filtering = q !== '' || category !== 'All'
+  const gridTitle = q ? `Results for “${query.trim()}”` : category === 'All' ? 'All foods' : category
 
-  // Picking something always opens the catalogue, so you can keep going.
-  const showCatalogue = exploring || order.length > 0
+  return (
+    <div className="library">
+      <section className="hero">
+        <h1 className="rise" style={step(0)} tabIndex={-1} data-screen-focus>What are you craving?</h1>
+      </section>
 
-  function add(foodId: string) {
-    setExploring(true)
-    onAdd(foodId)
-  }
+      <div className="finder">
+        <SearchField value={query} onChange={setQuery} />
+        <div className="finder__chips rise" style={step(2)} role="group" aria-label="Categories">
+          {(['All', ...CATEGORIES] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              className={cx('chip', 'glass-host', category === name && 'chip--active')}
+              onClick={() => setCategory(name)}
+            >
+              <GlassBackdrop tint="ink" filled={category === name} solid={0.9} />
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
 
-  if (!showCatalogue) {
-    return (
-      <section className="library library--discovery" aria-label="Foods and drinks">
-        <div className="discovery">
-          <h1 tabIndex={-1} data-screen-focus>What are you craving today?</h1>
-          <p className="discovery__intro">
-            Something comforting, something fresh, or a little treat? Start with a craving
-            and we&rsquo;ll help you build your plate.
-          </p>
+      {!filtering && (
+        <ul className="suggest" aria-label="Suggestions">
+          <Suggestion food={others[0]} delay={step(3)} onAdd={onAdd} />
+          <Suggestion food={special} delay={step(4)} special onAdd={onAdd} />
+          <Suggestion food={others[1]} delay={step(5)} onAdd={onAdd} />
+        </ul>
+      )}
 
-          <SearchField
-            label="Search foods and drinks"
-            value={query}
-            onChange={(v) => { setQuery(v); setSearchOpened(true); setExploring(true) }}
-            onFocus={() => { setSearchOpened(true); setExploring(true) }}
-          />
-
-          <p className="discovery__label">A few ideas to start with</p>
-          <ul className="discovery__ideas">
-            {SUGGESTION_IDS.map((id) => {
-              const food = FOODS_BY_ID[id]
+      <section className="foods" aria-labelledby="foods-title">
+        <h2 id="foods-title" className="foods__title rise" style={step(6)}>{gridTitle}</h2>
+        {visible.length === 0 ? (
+          <p className="foods__empty">Nothing matches &ldquo;{query}&rdquo;. Try another word.</p>
+        ) : (
+          <ul className="grid">
+            {visible.map((food, index) => {
+              const qty = quantities[food.id] ?? 0
+              const why = blocked[food.id]
+              const label = `Add ${food.name}, ${vesselLabel(food).toLowerCase()}`
               return (
-                <li key={id}>
-                  <button type="button" className="idea" onClick={() => add(id)} aria-label={`Add ${food.name}`}>
-                    <span className="idea__art" aria-hidden><FoodArt food={food} /></span>
-                    {food.name}
+                <li key={food.id} className="rise tilecell" style={step(intro ? 7 + Math.min(index, 14) * 0.45 : Math.min(index, 8) * 0.3)}>
+                  <button
+                    type="button"
+                    className={cx('tile', qty > 0 && 'tile--picked', why && 'tile--blocked')}
+                    onClick={() => onAdd(food.id)}
+                    // Still tappable on purpose: tapping a blocked tile explains why in the message at the bottom.
+                    aria-disabled={why ? true : undefined}
+                    aria-label={
+                      label +
+                      (qty > 0 ? ` (${qty} picked)` : '') +
+                      (why === 'full' ? ' (table is full for this)' : why === 'max' ? ' (most for one food)' : '')
+                    }
+                  >
+                    <span className="tile__art"><FoodArt food={food} /></span>
+                    <span className="tile__name">{food.name}</span>
                   </button>
+                  {/* Its own button (not inside the tile's): tapping the count takes one off, so you don't need the picks drawer. */}
+                  {qty > 0 && (
+                    <button
+                      type="button"
+                      className="tile__badge glass-host"
+                      aria-label={`Remove one ${food.name} (${qty} picked)`}
+                      title="Remove one"
+                      onClick={() => decrementFood(food.id)}
+                    >
+                      <GlassBackdrop tint="coral" />
+                      <span className="tile__badge-num">{qty}</span>
+                      <span className="tile__badge-minus" aria-hidden>−</span>
+                    </button>
+                  )}
                 </li>
               )
             })}
           </ul>
-
-          <button type="button" className="discovery__explore" onClick={() => setExploring(true)}>
-            Explore all foods <span aria-hidden>&rarr;</span>
-          </button>
-        </div>
+        )}
       </section>
-    )
-  }
-
-  return (
-    <section className="library library--catalogue" aria-label="Foods and drinks">
-      <div className="catalogue__head">
-        <div>
-          <h2 tabIndex={-1} data-screen-focus>Find your favourites</h2>
-          <p className="catalogue__sub">
-            Your table fits {PLATING.maxPlates} plates, {PLATING.maxBowls} bowls and {PLATING.maxDrinks} drinks.
-            Hearty dishes take up two portions of a plate.
-          </p>
-        </div>
-        <SearchField label="Search foods and drinks" size="small" value={query} onChange={setQuery} focusOnMount={searchOpened} />
-      </div>
-
-      <TableStrip />
-
-      <div className="library__chips" role="group" aria-label="Categories">
-        {(['All', ...CATEGORIES] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={category === name}
-            className={cx('library__chip', category === name && 'library__chip--active')}
-            onClick={() => setCategory(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <p className="library__empty">Nothing matches &ldquo;{query}&rdquo;. Try another word.</p>
-      ) : (
-        <ul className="library__grid">
-          {visible.map((food) => {
-            const qty = quantities[food.id] ?? 0
-            const why = blocked[food.id]
-            const label = `Add ${food.name}, ${vesselLabel(food).toLowerCase()}`
-            return (
-              <li key={food.id}>
-                <button
-                  type="button"
-                  className={cx('library__tile', qty > 0 && 'library__tile--picked', why && 'library__tile--blocked')}
-                  onClick={() => add(food.id)}
-                  // Still tappable on purpose: tapping a blocked tile explains why in the message at the bottom.
-                  aria-disabled={why ? true : undefined}
-                  aria-label={
-                    label +
-                    (qty > 0 ? ` (${qty} picked)` : '') +
-                    (why === 'full' ? ' (table is full for this)' : why === 'max' ? ' (most for one food)' : '')
-                  }
-                >
-                  {qty > 0 && <span className="library__badge" aria-hidden>{qty}</span>}
-                  <span className="library__emoji"><FoodArt food={food} /></span>
-                  <span className="library__name">{food.name}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </section>
+    </div>
   )
 }

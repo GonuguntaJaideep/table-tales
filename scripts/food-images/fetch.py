@@ -127,8 +127,26 @@ def cutout_quality(cut):
     return score
 
 
-def trim_and_fit(img):
+def clean_cutout(img):
+    """Remove leftovers the background remover leaves behind: faint shadows and small floating wisps.
+
+    Keeps every solid piece that is at least 5% the size of the biggest one (a plate rim, chopsticks),
+    and clears everything that is not close to those pieces."""
     img = img.convert('RGBA')
+    alpha = np.asarray(img.getchannel('A')).copy()
+    labels, n = ndimage.label(alpha > 110)
+    if n == 0:
+        return img
+    sizes = ndimage.sum(alpha > 110, labels, range(1, n + 1))
+    keep_ids = [i + 1 for i, s in enumerate(sizes) if s >= 0.05 * sizes.max()]
+    keep = ndimage.binary_dilation(np.isin(labels, keep_ids), iterations=6)
+    alpha[~keep] = 0
+    img.putalpha(Image.fromarray(alpha))
+    return img
+
+
+def trim_and_fit(img):
+    img = clean_cutout(img)
     bbox = img.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
     if bbox:
         img = img.crop(bbox)

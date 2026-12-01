@@ -1,66 +1,42 @@
-/* Night theme: the Choose screen lives in the landing page's world (candlelit, dark, Aktura + Manrope).
-   It works by remapping the shared colour roles inside .choose, so every component that reads
-   var(--color-*) follows without edits. Other screens keep the light tokens. */
+/* The Choose screen: light, white, one scrolling page. It uses the shared colour tokens. */
 .choose {
-  /* Canvas and surfaces: warm near-black, each step a little lighter. */
-  --color-cream: oklch(0.145 0.008 60);
-  --color-paper: oklch(0.19 0.01 60);
-  --color-raised: oklch(0.235 0.012 60);
-  --color-line: oklch(0.31 0.012 60);
-  /* Text: warm white, and a softer tone that still passes 4.5:1 on every surface above. */
-  --color-ink: oklch(0.95 0.012 85);
-  --color-ink-soft: oklch(0.76 0.02 80);
-  /* Action stays tomato (the product's one action colour), darkened so white text passes 4.5:1. */
-  --color-tomato: #c9432e;
-  --color-tomato-deep: #b13a27;
-  /* Candle amber: selection, focus and "used" states. */
-  --color-butter: oklch(0.82 0.12 82);
-  --color-wood: oklch(0.72 0.09 70);
-  --color-wood-deep: oklch(0.84 0.1 80);
-  /* Depth on dark is a hairline highlight plus a deep soft shadow, never a pale glow. */
-  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 28px rgb(0 0 0 / 0.4);
-  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px rgb(0 0 0 / 0.55);
-  --font-display: var(--font-night-display);
-
-  height: 100%;
-  display: grid;
-  /* The picks column is closed until you pick something, then eases open. */
-  grid-template-columns: minmax(0, 1fr) 0fr;
-  transition: grid-template-columns 380ms var(--ease-out), column-gap 380ms var(--ease-out);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas: 'bar bar' 'library picks';
-  column-gap: 0;
-  padding: var(--space-3);
-  background: var(--color-cream);
+  --header-height: 64px;
+  min-height: 100%;
+  background: #fff;
   color: var(--color-ink);
-  font-family: var(--font-night-ui);
-  font-weight: 600;
-  color-scheme: dark;
 }
-.choose--has-picks { grid-template-columns: minmax(0, 1fr) 380px; column-gap: var(--space-3); }
-/* The page behind the screen (overscroll, short content on phones) is night too. */
-body:has(.choose) { background: oklch(0.145 0.008 60); }
-
-.choose h1, .choose h2 { font-weight: 400; letter-spacing: 0; }
+/* The page behind the screen (overscroll) is white too. */
+body:has(.choose) { background: #fff; }
 .choose input { font-family: inherit; }
-.choose ::selection { background: var(--color-butter); color: oklch(0.2 0.02 60); }
 
-.choose__bar { grid-area: bar; display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-3); }
+.choose__bar {
+  position: sticky; top: 0; z-index: 20; height: var(--header-height);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 var(--space-4); background: #fff;
+}
 .choose__brand {
   background: none; border: 0; padding: 0; border-radius: var(--radius-sm);
-  font-family: var(--font-display); font-size: 1.9rem; font-weight: 400; color: var(--color-ink);
+  font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--color-ink);
   transition: color var(--duration);
 }
-.choose__brand:hover { color: var(--color-butter); }
-@media (max-width: 860px) {
-  .choose, .choose--has-picks {
-    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: var(--space-3); column-gap: 0;
-    grid-template-areas: 'bar' 'picks' 'library';
-    height: auto; min-height: 100%; align-content: start;
-  }
-  /* Your picks stay on top so you always see what you've chosen. */
-  .picks { max-height: 46vh; }
-  .library { max-height: none; }
-  .choose__brand { font-size: 1.5rem; white-space: nowrap; }
+.choose__brand:hover { color: var(--color-tomato-deep); }
+.choose__picks-btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--color-ink); font-weight: 600; font-size: 0.9rem;
+  box-shadow: inset 0 0 0 1.5px var(--color-line);
+  transition: box-shadow var(--duration);
 }
-@media (prefers-reduced-motion: reduce) { .choose { transition: none; } }
+.choose__picks-btn:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.choose__count {
+  min-width: 26px; height: 26px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px;
+  --glass-flat: var(--color-tomato); color: #fff; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+}
+.choose__count--empty { color: var(--color-ink-soft); }
+
+@media (max-width: 860px) {
+  .choose { --header-height: 56px; }
+  .choose__bar { padding: 0 var(--space-3); }
+  .choose__brand { font-size: 1.35rem; }
+  /* On phones the bottom bar takes over from this button. */
+  .choose__picks-btn { display: none; }
+}

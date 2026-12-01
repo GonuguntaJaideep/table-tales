@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { cx } from '../../lib/classNames'
-import { Button } from '../../components/Button'
+import { GlassBackdrop } from '../../components/glass/GlassBackdrop'
 import { Toast } from '../../components/Toast'
 import { useCravingStore } from '../../store/useCravingStore'
 import { Library } from '../library/Library'
 import { Picks } from './Picks'
+import { PicksBar } from './PicksBar'
 import './Choose.css'
 
 type Props = {
@@ -12,14 +13,13 @@ type Props = {
   onPlate: () => void
 }
 
-/** Screen 1: choose what you're craving. */
+/** Screen 1: choose what you're craving. One scrolling page; your picks live in a drawer. */
 export function Choose({ onExit, onPlate }: Props) {
   const order = useCravingStore((s) => s.order)
   const addFood = useCravingStore((s) => s.addFood)
   const clearTable = useCravingStore((s) => s.clearTable)
-  // Bumping this remounts the library, which puts it back to its first, calm view.
-  const [resetCount, setResetCount] = useState(0)
-  const hasPicks = order.length > 0
+  const [picksOpen, setPicksOpen] = useState(false)
+  const total = order.reduce((sum, line) => sum + line.quantity, 0)
 
   // `count` changes on every refusal so the toast animation replays even for the same text.
   const [toast, setToast] = useState<{ message: string; count: number } | null>(null)
@@ -38,22 +38,35 @@ export function Choose({ onExit, onPlate }: Props) {
 
   function handleClear() {
     clearTable()
-    setResetCount((n) => n + 1)
+    setPicksOpen(false)
     setToast(null)
   }
 
   return (
-    <div className={cx('choose', hasPicks && 'choose--has-picks')}>
-      <header className="choose__bar">
+    <div className="choose">
+      <header className="choose__bar rise">
         <button className="choose__brand" onClick={onExit}>Table Tales</button>
-        <Button variant="ghost" onClick={handleClear} disabled={!hasPicks}>
-          Clear all
-        </Button>
+        <button
+          type="button"
+          className="choose__picks-btn"
+          aria-expanded={picksOpen}
+          aria-controls="picks-drawer"
+          onClick={() => setPicksOpen(true)}
+        >
+          Your picks
+          <span className={cx('choose__count', 'glass-host', total === 0 && 'choose__count--empty')}>
+            <GlassBackdrop tint="coral" filled={total > 0} />
+            {total}
+          </span>
+        </button>
       </header>
 
-      <Library key={resetCount} onAdd={handleAdd} />
-      {/* The picks panel only appears once there is something in it. */}
-      {hasPicks && <Picks onAdd={handleAdd} onPlate={onPlate} />}
+      <main className="choose__main">
+        <Library onAdd={handleAdd} />
+      </main>
+
+      <PicksBar count={total} onOpen={() => setPicksOpen(true)} onPlate={onPlate} />
+      <Picks open={picksOpen} onClose={() => setPicksOpen(false)} onAdd={handleAdd} onPlate={onPlate} onClear={handleClear} />
 
       <Toast message={toast?.message ?? null} messageKey={toast?.count ?? 0} />
     </div>

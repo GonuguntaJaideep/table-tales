@@ -7,11 +7,7 @@
     background var(--duration);
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn--primary {
-  background: var(--color-tomato);
-  color: #fff;
-  box-shadow: 0 6px 16px rgb(229 83 61 / 0.35);
-}
-.btn--primary:hover:not(:disabled) { background: var(--color-tomato-deep); transform: translateY(-2px); }
+.btn--primary { color: #fff; --glass-flat: var(--color-tomato); text-shadow: 0 1px 2px rgb(120 30 15 / 0.35); }
+.btn--primary:hover:not(:disabled) { transform: translateY(-2px); }
 .btn--ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-line); }
 .btn--ghost:hover:not(:disabled) { box-shadow: inset 0 0 0 2px var(--color-ink); }

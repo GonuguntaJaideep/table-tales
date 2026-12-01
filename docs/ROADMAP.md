@@ -125,6 +125,22 @@ Rules:
 - Pairing is symmetrical in the UI even if stored one way, so we do not have to repeat every edge.
 - A test checks every id in `bestWith` exists and that no dish lists itself.
 
+## Daily special
+
+One dish is picked at random each day and featured on the Choose screen.
+
+- No backend: choose by date. The same date gives the same dish for everyone (seed a small random generator with the date), so it changes at midnight without a server.
+- Never repeat the previous day's dish. Only pick dishes that have a photo.
+- It must respect the diet and allergen filters, or at least be marked clearly.
+- Where it sits and how it looks is decided in the redesign, not before.
+
+## Redesign (in progress, 2026-12)
+
+The look of every screen is being reworked, led by food photography. Light mode only for now; the dark Choose theme was removed. The landing intro keeps its dark video look.
+
+- Heading font: Aktura (blackletter) stays for the intro video only. A new serif will be used for headings elsewhere; the font goes in `src/assets/fonts/headings/`.
+- Work screen by screen: brainstorm (what is wrong, inspiration), then iterate.
+
 ## Phase 3: your own photos, no backend
 
 Same as today's `my-photos` folder flow, made into a feature later: a person adds their own photo of a dish on their device. It stays in the browser (local storage or IndexedDB) and is used on their card. This is a good first step because it needs no accounts or servers, and it teaches us what upload UX people expect.
