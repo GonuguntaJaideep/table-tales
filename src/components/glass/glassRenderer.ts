@@ -21,7 +21,7 @@ export type GlassTint = 'coral' | 'orange' | 'ink' | 'clear'
 type Look = { color: [number, number, number]; tint: number; solid: number }
 
 const LOOKS: Record<GlassTint, Look> = {
-  coral: { color: [0.92, 0.22, 0.12], tint: 0.42, solid: 1 },
+  coral: { color: [0.92, 0.22, 0.12], tint: 0.5, solid: 1 },
   orange: { color: [0.949, 0.549, 0.157], tint: 0.5, solid: 1 },
   ink: { color: [0.1, 0.07, 0.05], tint: 0.6, solid: 1 },
   clear: { color: [0.72, 0.65, 0.58], tint: 0.22, solid: 0.3 },

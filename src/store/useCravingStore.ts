@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { OwnPhoto } from '../lib/prepareOwnPhoto'
 import { deleteOwnPhoto, loadOwnPhotos, saveOwnPhoto } from '../lib/ownPhotos'
 import { NOTE_MAX_LENGTH } from '../features/card/cardConfig'
 import type { OrderLine } from '../features/plating/buildTable'
@@ -20,10 +21,10 @@ type CravingState = {
   decrementFood: (foodId: string) => void
   removeFood: (foodId: string) => void
   setNote: (note: string) => void
-  /** Photos the person took of dishes, as { dishId: dataUrl }. Kept in this browser (IndexedDB), never uploaded. */
-  ownPhotos: Record<string, string>
+  /** Photos the person took of dishes, as { dishId: photo }. Kept in this browser (IndexedDB), never uploaded. */
+  ownPhotos: Record<string, OwnPhoto>
   loadOwnPhotos: () => Promise<void>
-  setOwnPhoto: (foodId: string, dataUrl: string) => Promise<void>
+  setOwnPhoto: (foodId: string, photo: OwnPhoto) => Promise<void>
   removeOwnPhoto: (foodId: string) => Promise<void>
   /** Starts over: empties the table and the note. */
   clearTable: () => void
@@ -43,9 +44,9 @@ export const useCravingStore = create<CravingState>((set, get) => ({
   removeFood: (foodId) => set((s) => ({ order: removeFromOrder(s.order, foodId) })),
   setNote: (note) => set({ note: note.slice(0, NOTE_MAX_LENGTH) }),
   loadOwnPhotos: async () => set({ ownPhotos: await loadOwnPhotos() }),
-  setOwnPhoto: async (foodId, dataUrl) => {
-    set((s) => ({ ownPhotos: { ...s.ownPhotos, [foodId]: dataUrl } })) // show it at once, save in the background
-    await saveOwnPhoto(foodId, dataUrl).catch(() => undefined)
+  setOwnPhoto: async (foodId, photo) => {
+    set((s) => ({ ownPhotos: { ...s.ownPhotos, [foodId]: photo } })) // show it at once, save in the background
+    await saveOwnPhoto(foodId, photo).catch(() => undefined)
   },
   removeOwnPhoto: async (foodId) => {
     set((s) => {

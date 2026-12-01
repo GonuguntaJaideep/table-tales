@@ -18,15 +18,21 @@ export function DishDetail({ food, onClose, onAdd }: Props) {
   const setOwnPhoto = useCravingStore((s) => s.setOwnPhoto)
   const removeOwnPhoto = useCravingStore((s) => s.removeOwnPhoto)
   const [photoError, setPhotoError] = useState('')
+  const [removeBg, setRemoveBg] = useState(true)
+  const [working, setWorking] = useState(false)
 
   async function handleFile(file: File | undefined) {
     if (!file || !food) return
     setPhotoError('')
+    setWorking(true)
     try {
-      await setOwnPhoto(food.id, await prepareOwnPhoto(file))
+      const { cutOut, ...photo } = await prepareOwnPhoto(file, removeBg)
+      await setOwnPhoto(food.id, photo)
+      if (removeBg && !cutOut) setPhotoError('Could not cut the food out, so it is shown as a round photo.')
     } catch {
       setPhotoError('That file could not be used. Try a different picture.')
     }
+    setWorking(false)
     if (fileInput.current) fileInput.current.value = '' // lets the same file be picked again
   }
 
@@ -51,9 +57,15 @@ export function DishDetail({ food, onClose, onAdd }: Props) {
           <div className="detail__art" aria-hidden><FoodArt food={food} /></div>
           <div className="detail__photo">
             <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleFile(e.target.files?.[0])} />
-            <button type="button" onClick={() => fileInput.current?.click()}>{own ? 'Change my photo' : 'Use my own photo'}</button>
-            {own && <button type="button" onClick={() => void removeOwnPhoto(food.id)}>Remove</button>}
+            <button type="button" disabled={working} onClick={() => fileInput.current?.click()}>
+              {working ? 'Cutting it out…' : own ? 'Change my photo' : 'Use my own photo'}
+            </button>
+            {own && !working && <button type="button" onClick={() => void removeOwnPhoto(food.id)}>Remove</button>}
           </div>
+          <label className="detail__check">
+            <input type="checkbox" checked={removeBg} onChange={(e) => setRemoveBg(e.target.checked)} />
+            Remove the background
+          </label>
           {photoError && <p className="detail__error" role="alert">{photoError}</p>}
           <p className="detail__privacy">{own ? 'Saved on this device only. It is never uploaded.' : 'Stays on this device. It is never uploaded.'}</p>
           <h2 id="detail-title" className="detail__title">{food.name}</h2>

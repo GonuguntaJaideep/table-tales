@@ -1,6 +1,6 @@
 # Table Tales roadmap
 
-Status: Phase 1 and 2 are built (dish data, diet marks, Veg/Vegan and Avoid filters, detail dialog, best-with in the picks drawer). Phase 3 (own photos, stored in the browser as round crops) is built. Phase 4 is not.
+Status: Phase 1 and 2 are built (dish data, diet marks, Veg/Vegan and Avoid filters, detail dialog, best-with in the picks drawer). Phase 3 (own photos, stored in the browser, background cut out on the device with U2-Net-P) is built. Phase 4 is not.
 Last updated: 2026-12-01.
 
 ## Where we are

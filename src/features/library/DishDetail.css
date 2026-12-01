@@ -33,4 +33,7 @@
 .detail__photo button:hover { color: var(--color-ink); border-color: var(--color-ink-soft); }
 .detail__privacy { margin: 0; font-size: 0.74rem; color: var(--color-ink-soft); }
 .detail__error { margin: 0; font-size: 0.82rem; color: var(--color-tomato-deep); }
+.detail__photo button:disabled { opacity: 0.6; cursor: progress; }
+.detail__check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--color-ink-soft); }
+.detail__check input { accent-color: var(--color-tomato); }
 @media (max-height: 640px) { .detail { overflow-y: auto; } }

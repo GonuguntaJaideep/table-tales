@@ -1,0 +1,2 @@
+u2netp.onnx is U2-Net-P (Qin et al.), Apache License 2.0: https://github.com/xuebinqin/U-2-Net
+It cuts the background out of photos people add themselves. It runs in the browser; nothing is uploaded.

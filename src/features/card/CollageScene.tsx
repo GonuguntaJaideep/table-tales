@@ -1,3 +1,4 @@
+import type { OwnPhoto } from '../../lib/prepareOwnPhoto'
 import type { FoodArt } from '../library/foods'
 import type { Table } from '../plating/buildTable'
 import { collageItems } from './collageItems'
@@ -26,7 +27,7 @@ function SvgFoodArt({ art, size }: { art: FoodArt; size: number }) {
  * (Colours and filters sit on the shapes themselves because the PNG export only
  * reliably carries styles written on the shape.)
  */
-export function CollageScene({ table, label, ownPhotos }: { table: Table; label: string; ownPhotos?: Record<string, string> }) {
+export function CollageScene({ table, label, ownPhotos }: { table: Table; label: string; ownPhotos?: Record<string, OwnPhoto> }) {
   const items = collageItems(table, ownPhotos)
   const pieces = layoutCollage(items.map((i) => i.input))
 
