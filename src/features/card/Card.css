@@ -1,35 +1,41 @@
+/* The card screen: a white page, the card on the left, a quiet panel on the right. */
+body:has(.card-screen) { background: #fff; }
 .card-screen {
   min-height: 100%;
-  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5);
-  align-items: center; max-width: 1040px; margin: 0 auto; padding: var(--space-5) var(--space-4);
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(32px, 6vw, 88px);
+  align-items: center; max-width: 1080px; margin: 0 auto; padding: var(--space-5) var(--space-4);
 }
 .card-screen__stage { display: grid; justify-items: center; }
-.card-screen__panel {
-  display: grid; gap: var(--space-3);
-  background: var(--color-paper); border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft); padding: var(--space-4);
-}
-.card-screen__panel h2 { font-size: 1.15rem; }
+.card-screen__panel { display: grid; gap: var(--space-3); align-content: center; }
+.card-screen__panel h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+.card-screen__lede { margin: 0 0 var(--space-2); color: var(--color-ink-soft); }
 .card-screen__field { display: grid; gap: var(--space-2); }
 .card-screen__field > span { font-size: 0.85rem; font-weight: 600; }
 .card-screen__field textarea {
-  width: 100%; resize: none; padding: 12px 16px; font: inherit; color: var(--color-ink);
-  background: #fff; border: 2px solid var(--color-line); border-radius: var(--radius-sm);
-  transition: border-color var(--duration);
+  width: 100%; resize: none; padding: 14px 18px; font: inherit; color: var(--color-ink);
+  background: #fff; border: 1.5px solid var(--color-line); border-radius: 22px;
+  transition: border-color var(--duration), box-shadow var(--duration);
 }
-.card-screen__field textarea:focus { outline: none; border-color: var(--color-tomato); }
+.card-screen__field textarea::placeholder { color: var(--color-ink-soft); opacity: 0.8; }
+.card-screen__field textarea:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgb(43 33 26 / 0.08); }
 .card-screen__field small { justify-self: end; color: var(--color-ink-soft); font-variant-numeric: tabular-nums; }
 
-.card-screen__actions { display: grid; gap: var(--space-2); }
-.card-screen__actions .btn { width: 100%; }
+.card-screen__actions { display: grid; gap: var(--space-3); padding-top: var(--space-1); }
+.card-screen__actions .btn { width: 100%; height: 54px; }
 .card-screen__status { margin: 0; min-height: 1.3em; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--color-basil); }
 .card-screen__error { color: var(--color-tomato-deep); }
+.card-screen__back {
+  justify-self: center; padding: 8px 14px; border: 0; background: none; border-radius: var(--radius-sm);
+  color: var(--color-ink-soft); font-size: 0.9rem; text-decoration: underline; text-underline-offset: 4px;
+}
+.card-screen__back:hover { color: var(--color-ink); }
 
 .card-screen--empty { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: center; gap: var(--space-3); }
+.card-screen--empty h1 { font-weight: 500; }
 .card-screen--empty p { color: var(--color-ink-soft); }
 
 @media (max-width: 860px) {
-  .card-screen { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-3); }
+  .card-screen { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-5); }
   /* Same width as the card above it. */
   .card-screen__panel { width: min(100%, 520px); justify-self: center; }
 }

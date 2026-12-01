@@ -2,10 +2,6 @@
    text stays quiet. Colours come from the role tokens. */
 .library { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 var(--space-4) var(--space-6); }
 
-/* ---------- Page load: each block rises into place, top to bottom ---------- */
-.rise { animation: rise 720ms var(--ease-out) both; animation-delay: calc(var(--step, 0) * 90ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(34px); } }
-
 /* ---------- Headline ---------- */
 .hero { padding: clamp(32px, 7vh, 80px) 0 var(--space-4); text-align: center; }
 .hero h1 {
@@ -126,5 +122,4 @@
 @media (prefers-reduced-motion: reduce) {
   .tile__badge { animation: none; }
   .tile__art, .suggest__art { transition: none; }
-  .rise { animation: none; }
 }

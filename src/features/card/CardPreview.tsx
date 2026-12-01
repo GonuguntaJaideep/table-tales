@@ -43,7 +43,10 @@ export function CardPreview({ order, note, ref, exporting }: Props) {
           <CollageScene table={table} label={sentence} />
         </div>
 
-        {trimmedNote && <p className="card__note">{`“${trimmedNote}”`}</p>}
+        <footer className="card__foot">
+          {trimmedNote && <p className="card__note">{`“${trimmedNote}”`}</p>}
+          <span className="card__brand"><span aria-hidden>✦</span>Table Tales</span>
+        </footer>
       </article>
     </div>
   )

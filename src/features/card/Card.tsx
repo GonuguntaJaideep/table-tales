@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button } from '../../components/Button'
 import { useCravingStore } from '../../store/useCravingStore'
 import { CardPreview } from './CardPreview'
@@ -77,13 +77,14 @@ export function Card({ onBack }: { onBack: () => void }) {
 
   return (
     <main className="card-screen">
-      <div className="card-screen__stage">
+      <div className="card-screen__stage rise" style={{ "--step": 1 } as CSSProperties}>
         <CardPreview ref={cardRef} order={order} note={note} exporting={exporting} />
       </div>
 
       <aside className="card-screen__panel">
-        <h2>Make it yours</h2>
-        <label className="card-screen__field">
+        <h2 className="rise" style={{ "--step": 2 } as CSSProperties}>Make it yours</h2>
+        <p className="card-screen__lede rise" style={{ "--step": 3 } as CSSProperties}>Add a line in your own words, then save it or send it to someone.</p>
+        <label className="card-screen__field rise" style={{ "--step": 4 } as CSSProperties}>
           <span>Add a note (optional)</span>
           <textarea
             value={note}
@@ -95,7 +96,7 @@ export function Card({ onBack }: { onBack: () => void }) {
           <small aria-live="polite">{note.length}/{NOTE_MAX_LENGTH}</small>
         </label>
 
-        <div className="card-screen__actions">
+        <div className="card-screen__actions rise" style={{ "--step": 5 } as CSSProperties}>
           <Button onClick={handleDownload} disabled={saving}>
             {saving ? 'Saving…' : 'Download PNG'}
           </Button>
@@ -113,7 +114,7 @@ export function Card({ onBack }: { onBack: () => void }) {
           )}
         </p>
 
-        <Button variant="ghost" onClick={onBack}>← Back to choosing</Button>
+        <button type="button" className="card-screen__back rise" style={{ "--step": 6 } as CSSProperties} onClick={onBack}>← Back to choosing</button>
       </aside>
     </main>
   )

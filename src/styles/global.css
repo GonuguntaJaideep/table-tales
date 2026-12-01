@@ -30,3 +30,8 @@ button { font: inherit; cursor: pointer; }
   outline: 3px solid var(--color-butter);
   outline-offset: 2px;
 }
+
+/* Page load: each block rises into place, top to bottom. Set --step on an element to delay it by step x 90ms. */
+.rise { animation: rise 720ms var(--ease-out) backwards; animation-delay: calc(var(--step, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
