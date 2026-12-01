@@ -26,8 +26,8 @@ function SvgFoodArt({ art, size }: { art: FoodArt; size: number }) {
  * (Colours and filters sit on the shapes themselves because the PNG export only
  * reliably carries styles written on the shape.)
  */
-export function CollageScene({ table, label }: { table: Table; label: string }) {
-  const items = collageItems(table)
+export function CollageScene({ table, label, ownPhotos }: { table: Table; label: string; ownPhotos?: Record<string, string> }) {
+  const items = collageItems(table, ownPhotos)
   const pieces = layoutCollage(items.map((i) => i.input))
 
   return (

@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
 import { DietMark } from '../../components/DietMark'
+import { prepareOwnPhoto } from '../../lib/prepareOwnPhoto'
+import { useCravingStore } from '../../store/useCravingStore'
 import { ALLERGEN_LABEL, DIET_LABEL } from './dishData'
 import { FoodArt } from './FoodArt'
 import { FOODS_BY_ID, type Food } from './foods'
@@ -11,6 +13,22 @@ type Props = { food: Food | null; onClose: () => void; onAdd: (foodId: string) =
 /** More about one dish: what it is, what it typically contains, and what goes with it. A native dialog, so Esc and focus work for free. */
 export function DishDetail({ food, onClose, onAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const own = useCravingStore((s) => (food ? s.ownPhotos[food.id] : undefined))
+  const setOwnPhoto = useCravingStore((s) => s.setOwnPhoto)
+  const removeOwnPhoto = useCravingStore((s) => s.removeOwnPhoto)
+  const [photoError, setPhotoError] = useState('')
+
+  async function handleFile(file: File | undefined) {
+    if (!file || !food) return
+    setPhotoError('')
+    try {
+      await setOwnPhoto(food.id, await prepareOwnPhoto(file))
+    } catch {
+      setPhotoError('That file could not be used. Try a different picture.')
+    }
+    if (fileInput.current) fileInput.current.value = '' // lets the same file be picked again
+  }
 
   useEffect(() => {
     const dialog = ref.current
@@ -31,6 +49,13 @@ export function DishDetail({ food, onClose, onAdd }: Props) {
         <div className="detail__body">
           <button type="button" className="detail__close" aria-label="Close" onClick={onClose}>×</button>
           <div className="detail__art" aria-hidden><FoodArt food={food} /></div>
+          <div className="detail__photo">
+            <input ref={fileInput} type="file" accept="image/*" hidden onChange={(e) => void handleFile(e.target.files?.[0])} />
+            <button type="button" onClick={() => fileInput.current?.click()}>{own ? 'Change my photo' : 'Use my own photo'}</button>
+            {own && <button type="button" onClick={() => void removeOwnPhoto(food.id)}>Remove</button>}
+          </div>
+          {photoError && <p className="detail__error" role="alert">{photoError}</p>}
+          <p className="detail__privacy">{own ? 'Saved on this device only. It is never uploaded.' : 'Stays on this device. It is never uploaded.'}</p>
           <h2 id="detail-title" className="detail__title">{food.name}</h2>
           <p className="detail__sub">{food.subtitle}</p>
 

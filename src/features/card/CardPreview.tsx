@@ -1,5 +1,6 @@
 import { useMemo, type Ref } from 'react'
 import { cx } from '../../lib/classNames'
+import { useCravingStore } from '../../store/useCravingStore'
 import { DietMark } from '../../components/DietMark'
 import { FOODS_BY_ID } from '../library/foods'
 import { buildTable, type OrderLine } from '../plating/buildTable'
@@ -25,6 +26,7 @@ type Props = {
 
 /** The shareable card: a heading, an auto-written sentence, the food collage, and an optional note. */
 export function CardPreview({ order, note, ref, exporting }: Props) {
+  const ownPhotos = useCravingStore((s) => s.ownPhotos)
   const table = useMemo(() => buildTable(order), [order])
   const sentence = useMemo(() => describeOrder(order), [order])
   const trimmedNote = note.trim()
@@ -46,7 +48,7 @@ export function CardPreview({ order, note, ref, exporting }: Props) {
         </header>
 
         <div className="card__scene">
-          <CollageScene table={table} label={sentence} />
+          <CollageScene table={table} label={sentence} ownPhotos={ownPhotos} />
         </div>
 
         {dishes.length > 0 && (

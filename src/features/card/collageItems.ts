@@ -1,6 +1,7 @@
 import { FOODS_BY_ID, type FoodArt } from '../library/foods'
 import { IMAGE_METRICS } from '../library/imageMetrics'
 import type { Table } from '../plating/buildTable'
+import { OWN_PHOTO_SHAPE } from '../../lib/prepareOwnPhoto'
 import type { CollageInput } from './layoutCollage'
 
 /** One food that appears in the collage: what to draw, and what the layout needs to place it. */
@@ -17,7 +18,7 @@ const EMOJI_SHAPE = { aspect: 1, area: 0.5 }
  * are gone: each portion (two tacos = two items) is just a food in the collage.
  * Plate foods come first, then bowls, then drinks, so the order is stable.
  */
-export function collageItems(table: Table): CollageItem[] {
+export function collageItems(table: Table, ownPhotos: Record<string, string> = {}): CollageItem[] {
   const ids: string[] = [
     ...table.plates.flatMap((p) => p.servings.flatMap((s) => Array.from({ length: s.count }, () => s.foodId))),
     ...table.bowls.map((b) => b.foodId),
@@ -27,9 +28,11 @@ export function collageItems(table: Table): CollageItem[] {
   return ids.flatMap((foodId) => {
     const food = FOODS_BY_ID[foodId]
     if (!food) return []
-    const shape = food.art.kind === 'image' ? (IMAGE_METRICS[food.id] ?? EMOJI_SHAPE) : EMOJI_SHAPE
+    const own = ownPhotos[foodId]
+    const art: FoodArt = own ? { kind: 'image', src: own } : food.art
+    const shape = own ? OWN_PHOTO_SHAPE : food.art.kind === 'image' ? (IMAGE_METRICS[food.id] ?? EMOJI_SHAPE) : EMOJI_SHAPE
     const weight =
       food.vessel === 'drink' ? WEIGHT.drink : food.vessel === 'bowl' ? WEIGHT.bowl : food.hearty ? WEIGHT.hearty : WEIGHT.plate
-    return [{ foodId, name: food.name, art: food.art, input: { weight, ...shape } }]
+    return [{ foodId, name: food.name, art, input: { weight, ...shape } }]
   })
 }
