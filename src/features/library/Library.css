@@ -1,6 +1,6 @@
 /* The Choose page content: one calm scroll on a white ground. Photos are the only colour;
    text stays quiet. Colours come from the role tokens. */
-.library { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 var(--space-4) var(--space-6); }
+.library { overflow-x: clip; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 var(--space-4) var(--space-6); }
 
 /* ---------- Headline ---------- */
 .hero { padding: clamp(32px, 7vh, 80px) 0 var(--space-4); text-align: center; }
@@ -25,7 +25,8 @@
 .search__input:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgb(43 33 26 / 0.08); }
 
 .finder__chips {
-  display: flex; gap: var(--space-2); max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  justify-self: stretch; justify-content: safe center; max-width: none;
+  display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none;
   padding: 36px 40px 40px; margin: -32px -40px -36px; /* room for the glass shadows, which the scroll box would clip */
 }
 .finder__chips::-webkit-scrollbar { display: none; }
@@ -110,7 +111,7 @@
   .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-4) var(--space-2); }
   .tile__art { font-size: 3.6rem; }
   .tile__badge { right: calc(50% - 3.6rem); }
-  .finder__chips { justify-content: flex-start; width: 100%; }
+  .finder__chips { width: auto; }
 }
 @media (max-width: 520px) {
   .suggest__item button { min-width: 0; }

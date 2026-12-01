@@ -15,7 +15,7 @@ function Row({ label, used, max }: RowProps) {
         <span className="meter__dots" aria-hidden>
           {Array.from({ length: max }, (_, i) => (
             <span key={i} className={cx('meter__dot', 'glass-host', i < used && 'meter__dot--used')}>
-              <GlassBackdrop tint="coral" filled={i < used} />
+              <GlassBackdrop tint={i < used ? "coral" : "clear"} />
             </span>
           ))}
         </span>

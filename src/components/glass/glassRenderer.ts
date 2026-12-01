@@ -21,10 +21,10 @@ export type GlassTint = 'coral' | 'orange' | 'ink' | 'clear'
 type Look = { color: [number, number, number]; tint: number; solid: number }
 
 const LOOKS: Record<GlassTint, Look> = {
-  coral: { color: [0.88, 0.17, 0.08], tint: 0.32, solid: 1 },
-  orange: { color: [0.949, 0.549, 0.157], tint: 0.2, solid: 1 },
-  ink: { color: [0.17, 0.13, 0.1], tint: 0.2, solid: 1 },
-  clear: { color: [1, 1, 1], tint: 0, solid: 0 },
+  coral: { color: [0.92, 0.22, 0.12], tint: 0.42, solid: 1 },
+  orange: { color: [0.949, 0.549, 0.157], tint: 0.5, solid: 1 },
+  ink: { color: [0.1, 0.07, 0.05], tint: 0.6, solid: 1 },
+  clear: { color: [0.72, 0.65, 0.58], tint: 0.22, solid: 0.3 },
 }
 
 // The FluidGlass demo's settings: refraction 1.4 (index 1 + 0.5 x 1.4), dispersion 1, frost 0, reflection 1,
@@ -381,6 +381,7 @@ type Entry = {
   hover: number
   hoverTarget: number
   mouse: [number, number]
+  shadow: boolean
 }
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> }
@@ -535,7 +536,7 @@ function draw(e: Entry) {
   gl.uniform4f(u.uTint, e.look.color[0], e.look.color[1], e.look.color[2], tint)
   const see = Math.min(0.15 + 0.4 * e.fill + e.look.solid * 0.5 * e.fill, 1)
   gl.uniform1f(u.uSee, see)
-  gl.uniform1f(u.uShadow, SHADOW)
+  gl.uniform1f(u.uShadow, e.shadow ? SHADOW : 0)
   gl.uniform3f(u.uLight, light[0] / lightLength, light[1] / lightLength, light[2] / lightLength)
   gl.uniform4f(u.uShadowBox, footX - footprint, footY - footprint, footprint * 2, footprint * 2)
   gl.uniform2f(u.uShadowSize, SHADOW_SIZE, SHADOW_SIZE)
@@ -590,7 +591,7 @@ function wake(e: Entry) {
 }
 
 /** Start drawing glass into `canvas` behind its parent. Returns `update` (change the look) and `cleanup`. */
-export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled: boolean) {
+export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled: boolean, shadow = false) {
   const host = canvas.parentElement!
   const ctx = canvas.getContext('2d')
   if (!ctx || !setup()) {
@@ -599,7 +600,7 @@ export function registerGlass(canvas: HTMLCanvasElement, tint: GlassTint, filled
   }
   const e: Entry = {
     canvas, host, ctx, w: 0, h: 0, pad: 10, look: LOOKS[tint],
-    fill: filled ? 1 : 0, fillTarget: filled ? 1 : 0, hover: 0, hoverTarget: 0, mouse: [0.5, 0.5],
+    fill: filled ? 1 : 0, fillTarget: filled ? 1 : 0, hover: 0, hoverTarget: 0, mouse: [0.5, 0.5], shadow,
   }
   entries.add(e)
 
