@@ -1,9 +1,9 @@
 {
   "spaghetti": {
-    "user": "PublicDomainPictures",
-    "page": "https://pixabay.com/photos/beef-cheese-cuisine-delicious-20820/",
-    "pixabayId": 20820,
-    "tags": "beef, cheese, cuisine, delicious, dinner, food, fresh, isolated, italian, meal, meat, pasta, plate, portion, sauce, spaghetti, tasty, tomato, white, pasta, spaghetti, spaghetti, spaghetti, spaghetti, spaghetti"
+    "user": "own photo",
+    "page": null,
+    "file": "Lean Beef Spaghetti Bolognese with Red Lentils.jpg",
+    "quality": 5.0
   },
   "pizza": {
     "user": "petrovhey",
@@ -30,52 +30,52 @@
     "tags": "chicken, drumstick, roasted, herbs, meat, golden, crisp, gourmet, appetizer, plate, slate, delicious, dinner, healthy, traditional, food, baked, protein, savory"
   },
   "curry": {
-    "user": "BaluBFA12",
-    "page": "https://pixabay.com/photos/indian-food-mustard-tamarind-1784879/",
-    "pixabayId": 1784879,
-    "tags": "indian food, mustard, tamarind, nature, chutney, leaves, south, plate, urad, tasty, serving, indian, vegan, curry, garlic, spicy, healthy, vegetarian, traditional, pepper, curried, masala, chilli, green, food, bowl, garam, wooden, fried, culture, dish, black healthy, black leaf, black culture, black leaves"
+    "user": "own photo",
+    "page": null,
+    "file": "Thai Panang Curry.jpg",
+    "quality": 5.0
   },
   "stew": {
-    "user": "RitaE",
-    "page": "https://pixabay.com/photos/goulash-soup-dish-food-6054131/",
-    "pixabayId": 6054131,
-    "tags": "goulash, soup, dish, food, goulash soup, stew, broth, meat, vegetables, potatoes, paprika, hot, spicy, cooked, delicious, cuisine, hungarian, food photography, bowl, plate, soup, soup, soup, soup, soup, stew, stew, stew, stew"
+    "user": "own photo",
+    "page": null,
+    "file": "Garlic Mushroom stew.webp",
+    "quality": 5.0
   },
   "paella": {
-    "user": "ELG21",
-    "page": "https://pixabay.com/photos/paella-food-rice-saffron-3676841/",
-    "pixabayId": 3676841,
-    "tags": "paella, food, rice, saffron, paella, paella, paella, paella, paella"
+    "user": "own photo",
+    "page": null,
+    "file": "Seafood Paella.jpg",
+    "quality": 5.0
   },
   "salad": {
-    "user": "misskursovie2013",
-    "page": "https://pixabay.com/photos/beijing-cabbage-chinese-cabbage-food-4201754/",
-    "pixabayId": 4201754,
-    "tags": "beijing cabbage, beautiful wallpaper, chinese cabbage, food, wallpaper 4k, 4k wallpaper 1920x1080, product, white, background, cool backgrounds, hd wallpaper, mac wallpaper, green, yellow, deep, flower bowl, 4k wallpaper, vegetables, diet, wallpaper hd, desktop backgrounds, windows wallpaper, cabbage salad, free background, salad greens, proper nutrition, health, laptop wallpaper, free wallpaper, care, use, full hd wallpaper, fresh"
+    "user": "own photo",
+    "page": null,
+    "file": "Avocado Salad.jpg",
+    "quality": 5.0
   },
   "fish": {
-    "user": "panchenko_karyna",
-    "page": "https://pixabay.com/photos/salmon-fish-food-rosemary-6930255/",
-    "pixabayId": 6930255,
-    "tags": "salmon, fish, food, rosemary, grilled salmon, dinner, dish, nature, meal, cuisine, delicious, tasty, closeup"
+    "user": "own photo",
+    "page": null,
+    "file": "Soy Salmon Steak.jpg",
+    "quality": 4.6
   },
   "burger": {
-    "user": "Alexas_Fotos",
-    "page": "https://pixabay.com/photos/cheese-burger-piggy-bank-ceramic-2523202/",
-    "pixabayId": 2523202,
-    "tags": "cheese burger, piggy bank, ceramic, fragile, decoration, food, hamburger, yummy, fun, isolated, exemption, cut out, cutting out, piggy bank, piggy bank, hamburger, hamburger, hamburger, hamburger, hamburger"
+    "user": "own photo",
+    "page": null,
+    "file": "'Best' Veggie Burger.jpg",
+    "quality": 5.0
   },
   "fries": {
-    "user": "WikimediaImages",
-    "page": "https://pixabay.com/photos/food-eat-diet-mcdonalds-french-2202373/",
-    "pixabayId": 2202373,
-    "tags": "food, eat, diet, mcdonalds, french, fries, plate, orange food, orange diet, orange eating, fries, fries, fries, fries, fries"
+    "user": "own photo",
+    "page": null,
+    "file": "Cajun fries.jpg",
+    "quality": 5.0
   },
   "hot-dog": {
-    "user": "hummelltime",
-    "page": "https://pixabay.com/photos/hot-dog-junk-food-ob-food-junk-2227877/",
-    "pixabayId": 2227877,
-    "tags": "hot dog, junk food, ob, food, junk, hot, dog, meat, snack, bread, lunch, unhealthy, sausage, bun, mustard, hotdog, ketchup, tasty, wiener, frankfurter, delicious, fatty, fastfood, hungry, meal, dinner, hot dog, hot dog, hot dog, hot dog, hot dog, hotdog, hotdog, hotdog, hotdog, fastfood"
+    "user": "own photo",
+    "page": null,
+    "file": "Hot Dog.jpg",
+    "quality": 5.0
   },
   "taco": {
     "user": "stina_magnus",
@@ -84,40 +84,40 @@
     "tags": "taco, mexican, beef, food, taco, taco, taco, taco, taco"
   },
   "burrito": {
-    "user": "adoproducciones",
-    "page": "https://pixabay.com/photos/burrito-mexican-food-dish-meal-7217204/",
-    "pixabayId": 7217204,
-    "tags": "burrito, mexican, food, dish, meal, cuisine, delicious, tasty, lunch, snack, burrito, burrito, burrito, burrito, burrito"
+    "user": "own photo",
+    "page": null,
+    "file": "Burrito.jpg",
+    "quality": 5.0
   },
   "sandwich": {
-    "user": "Shutterbug26",
-    "page": "https://pixabay.com/photos/bread-loaf-appetite-baked-bakery-1238384/",
-    "pixabayId": 1238384,
-    "tags": "bread, loaf, appetite, baked, bakery, baking, bap, breakfast, brown, bun, calories, closeup, close-up, cook, cookery, crust, delicious, diet, dough, eat, eating, flour, food, grain, healthy, isolated, lunch, macro, nutrition, nutritious, plain, roll, sandwich, snack, taste, tasty, toast, toasted, wheat, white, bread, bread, bun, bun, bun, bun, bun, toast"
+    "user": "own photo",
+    "page": null,
+    "file": "Italian Tofu Sandwich.jpg",
+    "quality": 5.0
   },
   "nuggets": {
-    "user": "WikimediaImages",
-    "page": "https://pixabay.com/photos/food-eat-diet-mcdonalds-chicken-2202372/",
-    "pixabayId": 2202372,
-    "tags": "food, eat, diet, mcdonalds, chicken, mcnuggets, mcdonalds, mcdonalds, mcdonalds, mcdonalds, mcdonalds"
+    "user": "own photo",
+    "page": null,
+    "file": "Air Fried Chicken Nuggets.jpg",
+    "quality": 5.0
   },
   "ramen": {
-    "user": "5amramen",
-    "page": "https://pixabay.com/photos/ramen-noodles-japanese-food-dish-6659278/",
-    "pixabayId": 6659278,
-    "tags": "ramen, noodles, japanese food, dish, cuisine, ramen noodles, meat, egg, soup, bowl, meal, food, asian, high quality ramen, ginza hachigo, tokyo, japan, ramen, ramen noodles, ramen noodles, ramen noodles, ramen noodles, ramen noodles, tokyo"
+    "user": "own photo",
+    "page": null,
+    "file": "Tonkotsu Ramen.jpg",
+    "quality": 4.5
   },
   "sushi": {
-    "user": "kamil4kokot",
-    "page": "https://pixabay.com/photos/food-sushi-japanese-japan-fish-4580651/",
-    "pixabayId": 4580651,
-    "tags": "food, sushi, nature, japanese, japan, fish, salmon, asia, tuna, roll"
+    "user": "own photo",
+    "page": null,
+    "file": "Tuna Sushi.jpg",
+    "quality": 3.6
   },
   "dumplings": {
-    "user": "PublicDomainPictures",
-    "page": "https://pixabay.com/photos/variety-chinese-dumplings-snacks-18900/",
-    "pixabayId": 18900,
-    "tags": "variety, chinese, dumplings, snacks, china, food, dumplings, dumplings, dumplings, dumplings, dumplings"
+    "user": "own photo",
+    "page": null,
+    "file": "Street Style Momos (instead of dumplings).webp",
+    "quality": 5.0
   },
   "bento": {
     "user": "HirokazuTouwaku",
@@ -132,10 +132,10 @@
     "tags": "rice ball, food, meal, japan, japanese meal, japanese food, rice ball, rice ball, rice ball, rice ball, rice ball, japanese food, japanese food"
   },
   "skewers": {
-    "user": "593714",
-    "page": "https://pixabay.com/photos/tomatoes-mozzarella-italian-552478/",
-    "pixabayId": 552478,
-    "tags": "tomatoes, mozzarella, italian, vegetables, skewers, mozzarella, mozzarella, mozzarella, mozzarella, mozzarella, skewers"
+    "user": "webar4i",
+    "page": "https://pixabay.com/photos/cutlet-fried-meat-frying-skewers-762823/",
+    "pixabayId": 762823,
+    "tags": "cutlet, fried, meat, frying, skewers, shish kebab, brazier, nature, food, grilled meat, coals, picnic, on the nature, summer, steak, chop"
   },
   "fortune-cookie": {
     "user": "SporkDork",
@@ -144,10 +144,10 @@
     "tags": "fortune cookie, wisdom, chinese, message, cookie, fortune, food, future, saying, live well, live wisely, fortune cookie, fortune cookie, fortune cookie, fortune cookie, fortune cookie"
   },
   "cake": {
-    "user": "No-longer-here",
-    "page": "https://pixabay.com/photos/cake-chocolate-slice-piece-2818729/",
-    "pixabayId": 2818729,
-    "tags": "cake, chocolate, slice, piece, beautiful wallpaper, chocolate cake, food, dessert, sweet, white, brown, treat, indulgence, isolated, background, nobody, iphone wallpaper"
+    "user": "own photo",
+    "page": null,
+    "file": "Simple Chocolate Cake.jpg",
+    "quality": 5.0
   },
   "cupcake": {
     "user": "jarmoluk",
@@ -162,10 +162,10 @@
     "tags": "berliner, breakfast, bun, cake, dessert, donut, fat, food, isolated, jam, jelly, pastry, round, snack, sugar, sweet, tasty, treat, white, yummy, berliner, cake, cake, donut, donut, donut, donut, donut"
   },
   "ice-cream": {
-    "user": "u_pf4hgd17iv",
-    "page": "https://pixabay.com/photos/ice-cream-chocolate-coffee-dessert-10427629/",
-    "pixabayId": 10427629,
-    "tags": "ice cream, chocolate, coffee, dessert, cream, creamy, tasty, gourmet, batter, nature, tempting, decoration, cocoa powder, scoop, summer, on white background, milky"
+    "user": "own photo",
+    "page": null,
+    "file": "Espresso Ice Cream.jpg",
+    "quality": 5.0
   },
   "cookie": {
     "user": "StevenGiacomelli",
@@ -186,10 +186,10 @@
     "tags": "pancakes, crepes, meal, food, crepe, pancakes, pancakes, pancakes, pancakes, pancakes"
   },
   "popcorn": {
-    "user": "ha11ok",
-    "page": "https://pixabay.com/photos/popcorn-food-unhealthy-fast-young-1205598/",
-    "pixabayId": 1205598,
-    "tags": "popcorn, food, unhealthy, fast, young, film, movie, gourmet, gastronomy, fastfood, sweet, fast food, corn, eat, fancy, fun, attractive, holidays, party, style, snack, isolated background, popcorn, popcorn, popcorn, popcorn, popcorn"
+    "user": "own photo",
+    "page": null,
+    "file": "Cinema Popcorn.jpg",
+    "quality": 5.0
   },
   "pretzel": {
     "user": "Momentmal",

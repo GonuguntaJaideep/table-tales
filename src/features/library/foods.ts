@@ -80,11 +80,11 @@ export const FOODS: Food[] = [
   // Asian
   bowl('ramen', 'Ramen', '🍜', 'Asian', { builtInVessel: true }),
   plate('sushi', 'Sushi', '🍣', 'Asian'),
-  plate('dumplings', 'Dumplings', '🥟', 'Asian'),
+  plate('dumplings', 'Momos', '🥟', 'Asian', { builtInVessel: true }),
   plate('bento', 'Bento box', '🍱', 'Asian', { hearty: true, builtInVessel: true }),
   bowl('rice-bowl', 'Rice bowl', '🍚', 'Asian', { builtInVessel: true }),
   plate('rice-ball', 'Rice ball', '🍙', 'Asian'),
-  plate('skewers', 'Skewers', '🍢', 'Asian'),
+  plate('skewers', 'Skewers', '🍢', 'Asian', { builtInVessel: true }),
   plate('fortune-cookie', 'Fortune cookie', '🥠', 'Asian'),
 
   // Sweet
@@ -95,7 +95,7 @@ export const FOODS: Food[] = [
   bowl('soft-serve', 'Soft serve', '🍦', 'Sweet', { builtInVessel: true }),
   plate('cookie', 'Cookie', '🍪', 'Sweet'),
   plate('chocolate', 'Chocolate', '🍫', 'Sweet'),
-  plate('pancakes', 'Pancakes', '🥞', 'Sweet', { hearty: true }),
+  plate('pancakes', 'Pancakes', '🥞', 'Sweet', { hearty: true, builtInVessel: true }),
 
   // Snacks
   bowl('popcorn', 'Popcorn', '🍿', 'Snacks', { builtInVessel: true }),

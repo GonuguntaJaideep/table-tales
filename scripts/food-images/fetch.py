@@ -32,17 +32,17 @@ QUERY = {
     'hot-dog': 'hot dog', 'fish': 'grilled fish', 'fries': 'french fries', 'pizza': 'pizza',
     'coffee': 'cup of coffee latte', 'cheese': 'cheese', 'chips': 'potato chips', 'chocolate': 'chocolate bar',
     'cocktail': 'cocktail glass', 'cola': 'cola glass', 'corn': 'corn cob', 'curry': 'curry bowl',
-    'milk': 'glass of milk', 'peanuts': 'peanuts', 'rice-bowl': 'bowl of rice', 'salad': 'salad bowl',
-    'soft-serve': 'soft serve ice cream cone', 'tea': 'cup of tea', 'dumplings': 'dumplings', 'sandwich': 'sandwich',
-    'burrito': 'burrito', 'sushi': 'sushi',
+    'milk': 'glass of milk', 'peanuts': 'peanuts', 'rice-bowl': 'bowl of rice',
+    'soft-serve': 'soft serve ice cream cone', 'tea': 'cup of tea', 'dumplings': 'dumplings',
+    'burrito': 'burrito', 'sushi': 'sushi', 'skewers': 'meat skewers kebab', 'sandwich': 'club sandwich', 'salad': 'mixed salad',
 }
 # Extra words that mean "wrong photo" for a specific food (matched against Pixabay's tags).
 AVOID = {
     'cheese': 'sandwich|croissant|burger|toast|bread|pizza|egg|bacon', 'chocolate': 'cookie|cake|ice|cream|chip',
     'cola': 'crush|rust|can\b|dent|metal', 'milk': 'strawberr|splash|fruit|cereal', 'curry': 'sausage|plate|hot dog',
-    'corn': 'popcorn|candy|colorful|colourful|sweet', 'salad': 'cucumber|lettuce|leaf|vegetable\b', 'tea': 'cups|set|collection',
+    'corn': 'popcorn|candy|colorful|colourful|sweet', 'salad': 'cabbage|cucumber|lettuce|leaf|vegetable\b', 'tea': 'cups|set|collection',
     'coffee': 'bean|empty|saucer', 'cocktail': 'basket|fruit', 'soft-serve': 'cup|chunk', 'peanuts': 'shell|opened|sweet potato',
-    'chips': 'yellow|petal|flower', 'rice-bowl': 'chopstick|grey|empty', 'dumplings': 'dough|ball|bread', 'sandwich': 'croissant',
+    'chips': 'yellow|petal|flower', 'rice-bowl': 'chopstick|grey|empty', 'dumplings': 'dough|ball|bread', 'sandwich': r'croissant|bun|burger', 'skewers': 'tomato|cherry|vegetable',
 }
 
 

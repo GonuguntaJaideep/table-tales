@@ -23,6 +23,7 @@ Runs entirely in the browser and is published as a static site on GitHub Pages (
 - Plating rules are fixed in code (3 plates, 3 bowls, 4 drinks, up to 4 of each food; hearty foods take two portions of a plate).
 - Food art is emoji for prototyping only. Final art will be real food images, so art must stay swappable.
 - Frontend-only: no backend, accounts or database. Cutlery choice, real vessel art and multiple diners are later versions, not undecided product facts.
+- Planned, not built: richer dishes (variant, description, veg/non-veg, allergens), "Best served with" pairings, and later a public photo library with place tags. The public library needs a backend and moderation, so it would change the frontend-only constraint. See `docs/ROADMAP.md`.
 - Stack: React 19, TypeScript, Vite, Zustand, plain CSS with design tokens. No new dependencies without asking.
 
 ## Brand Commitments
